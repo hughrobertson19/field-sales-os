@@ -1,0 +1,5071 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1A5276">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Field OS">
+<meta name="format-detection" content="telephone=no">
+<title>Field OS</title>
+<link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22Field%20OS%22%2C%22short_name%22%3A%22Field%20OS%22%2C%22start_url%22%3A%22.%2F%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23ffffff%22%2C%22theme_color%22%3A%22%231A5276%22%2C%22orientation%22%3A%22any%22%7D">
+<style>
+:root {
+  --accent: #1A5276;
+  --accent-soft: #E8F0F5;
+  --accent-strong: #143E58;
+  --bg: #FFFFFF;
+  --bg-soft: #F7F8FA;
+  --bg-sunk: #EFF1F4;
+  --text: #1A1F26;
+  --text-muted: #5A6573;
+  --text-dim: #8A93A0;
+  --border: #E2E5E9;
+  --border-strong: #C9CFD6;
+  --tier-a: #1A5276;
+  --tier-b: #5A6573;
+  --tier-c: #9AA3AD;
+  --tone-warm: #1F6B47;
+  --tone-warm-bg: #E6F2EC;
+  --tone-priority: #8C5800;
+  --tone-priority-bg: #FBF1DE;
+  --tone-cold: #4A5562;
+  --tone-cold-bg: #ECEEF1;
+  --tone-neutral: #455A75;
+  --tone-neutral-bg: #E7ECF3;
+  --shadow-1: 0 1px 2px rgba(15, 25, 40, 0.04), 0 1px 1px rgba(15, 25, 40, 0.03);
+  --shadow-2: 0 4px 16px rgba(15, 25, 40, 0.08);
+  --radius: 10px;
+  --radius-sm: 6px;
+  --radius-lg: 14px;
+  --tap: 44px;
+  --pad: 16px;
+  --pad-lg: 24px;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+
+html {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+  text-rendering: optimizeLegibility;
+  color: var(--text);
+  background: var(--bg-sunk);
+}
+
+body {
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: var(--bg-sunk);
+}
+
+/* ─── App shell ─────────────────────────────────────── */
+.app {
+  max-width: 980px;
+  margin: 0 auto;
+  background: var(--bg);
+  min-height: 100vh;
+  min-height: 100dvh;
+  position: relative;
+}
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+  padding: max(env(safe-area-inset-top), 12px) var(--pad-lg) 0;
+}
+
+.topbar-inner {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding-bottom: 12px;
+  gap: 16px;
+}
+
+.brand {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.brand-mark {
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.brand-name {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--text);
+  letter-spacing: -0.01em;
+}
+
+.brand-sub {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.tabs {
+  display: flex;
+  gap: 4px;
+  padding: 0;
+  border-top: 0;
+  margin: 0 calc(-1 * var(--pad-lg));
+  padding: 0 var(--pad-lg) 0;
+}
+
+.tab {
+  flex: 1;
+  min-height: var(--tap);
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 500;
+  padding: 12px 16px;
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  transition: color 120ms ease, border-color 120ms ease;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.tab[aria-selected="true"] {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+  font-weight: 600;
+}
+
+.tab:active { background: var(--bg-soft); }
+
+/* ─── View containers ────────────────────────────────── */
+.view {
+  display: none;
+  padding: var(--pad-lg) var(--pad-lg) calc(var(--pad-lg) + env(safe-area-inset-bottom));
+}
+
+.view[data-active="true"] { display: block; }
+
+.section {
+  margin-bottom: 32px;
+}
+
+.section:last-child { margin-bottom: 0; }
+
+.section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 12px;
+  gap: 12px;
+}
+
+.section-title {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin: 0;
+}
+
+.section-aside {
+  font-size: 12px;
+  color: var(--text-dim);
+}
+
+/* ─── Stat grid ─────────────────────────────────────── */
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1px;
+  background: var(--border);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+@media (min-width: 640px) {
+  .stat-grid { grid-template-columns: repeat(4, 1fr); }
+}
+
+.stat {
+  background: var(--bg);
+  padding: 16px 18px;
+}
+
+.stat-num {
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--text);
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.stat-label {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-top: 4px;
+  letter-spacing: 0.01em;
+}
+
+/* ─── Volume engines list ───────────────────────────── */
+.engine-list {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.engine-row {
+  display: grid;
+  grid-template-columns: 28px 1fr auto;
+  gap: 14px;
+  align-items: center;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--border);
+  min-height: var(--tap);
+  background: var(--bg);
+  border-left: none;
+  border-right: none;
+  border-top: none;
+  width: 100%;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.engine-row:last-child { border-bottom: none; }
+.engine-row:active { background: var(--bg-soft); }
+
+.engine-rank {
+  font-size: 13px;
+  color: var(--text-dim);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+.engine-main {
+  min-width: 0;
+}
+
+.engine-name {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.engine-meta {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.engine-count {
+  font-size: 13px;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* ─── Intel cards ───────────────────────────────────── */
+.intel-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+
+@media (min-width: 640px) {
+  .intel-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+.intel-card {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px 18px;
+}
+
+.intel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.intel-system {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.intel-tone {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 4px 8px;
+  border-radius: var(--radius-sm);
+}
+
+.intel-tone[data-tone="warm"] { color: var(--tone-warm); background: var(--tone-warm-bg); }
+.intel-tone[data-tone="priority"] { color: var(--tone-priority); background: var(--tone-priority-bg); }
+.intel-tone[data-tone="cold"] { color: var(--tone-cold); background: var(--tone-cold-bg); }
+.intel-tone[data-tone="neutral"] { color: var(--tone-neutral); background: var(--tone-neutral-bg); }
+
+.intel-line {
+  font-size: 14px;
+  color: var(--text-muted);
+  line-height: 1.45;
+}
+
+/* ─── Search + filters ──────────────────────────────── */
+.search {
+  position: relative;
+  margin-bottom: 12px;
+}
+
+.search-input {
+  width: 100%;
+  min-height: var(--tap);
+  padding: 12px 16px 12px 40px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  font: inherit;
+  font-size: 16px;
+  background: var(--bg);
+  color: var(--text);
+  -webkit-appearance: none;
+  appearance: none;
+  outline: none;
+  transition: border-color 120ms ease, box-shadow 120ms ease;
+}
+
+.search-input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.search-icon {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-dim);
+  pointer-events: none;
+  font-size: 16px;
+}
+
+.search-clear {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: var(--tap);
+  height: var(--tap);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  background: transparent;
+  color: var(--text-dim);
+  font-size: 18px;
+  cursor: pointer;
+  border-radius: var(--radius-sm);
+}
+
+.search-clear[data-show="true"] { display: flex; }
+
+.chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.chip-row-label {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--text-dim);
+  font-weight: 700;
+  align-self: center;
+  margin-right: 4px;
+  width: 100%;
+  margin-bottom: -2px;
+}
+
+.chip {
+  min-height: 36px;
+  padding: 8px 14px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg);
+  color: var(--text-muted);
+  border-radius: 999px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+  white-space: nowrap;
+  transition: background 120ms ease, color 120ms ease, border-color 120ms ease;
+}
+
+.chip:active { background: var(--bg-soft); }
+
+.chip[aria-pressed="true"] {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+.results-meta {
+  font-size: 13px;
+  color: var(--text-muted);
+  margin: 14px 0 8px;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.results-meta strong {
+  color: var(--text);
+  font-weight: 600;
+}
+
+/* ─── Account list ──────────────────────────────────── */
+.account-list {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.account-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 14px;
+  align-items: center;
+  width: 100%;
+  padding: 14px 18px;
+  background: var(--bg);
+  border: none;
+  border-bottom: 1px solid var(--border);
+  border-top: none;
+  border-left: none;
+  border-right: none;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  min-height: var(--tap);
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.account-row:last-child { border-bottom: none; }
+.account-row:active { background: var(--bg-soft); }
+
+.account-main { min-width: 0; }
+
+.account-name {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--text);
+  line-height: 1.3;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.account-name[data-unknown="true"] { color: var(--text-muted); font-style: italic; }
+
+.account-sub {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-top: 3px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+.account-side {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.tier-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 22px;
+  padding: 0 7px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #fff;
+  background: var(--tier-b);
+  letter-spacing: 0.02em;
+}
+
+.tier-pill[data-tier="A"] { background: var(--tier-a); }
+.tier-pill[data-tier="B"] { background: var(--tier-b); }
+.tier-pill[data-tier="C"] { background: var(--tier-c); }
+
+.dot {
+  display: inline-block;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: var(--text-dim);
+  margin: 0 2px;
+}
+
+.empty-state {
+  background: var(--bg);
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius);
+  padding: 32px 24px;
+  text-align: center;
+  color: var(--text-muted);
+}
+
+.empty-state strong { color: var(--text); display: block; margin-bottom: 4px; }
+
+/* ─── Detail overlay ────────────────────────────────── */
+.detail {
+  position: fixed;
+  inset: 0;
+  background: var(--bg-sunk);
+  z-index: 100;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  display: none;
+  flex-direction: column;
+}
+
+.detail[data-open="true"] { display: flex; }
+
+.detail-bar {
+  position: sticky;
+  top: 0;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+  padding: max(env(safe-area-inset-top), 8px) var(--pad-lg) 8px;
+  z-index: 1;
+}
+
+.detail-bar-inner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--tap);
+}
+
+.back {
+  min-height: var(--tap);
+  min-width: var(--tap);
+  padding: 8px 14px 8px 8px;
+  border: none;
+  background: transparent;
+  font: inherit;
+  font-size: 16px;
+  color: var(--accent);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: -8px;
+  -webkit-appearance: none;
+  appearance: none;
+  border-radius: var(--radius-sm);
+}
+
+.back:active { background: var(--bg-soft); }
+
+.detail-content {
+  max-width: 720px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 20px var(--pad-lg) calc(40px + env(safe-area-inset-bottom));
+  background: var(--bg);
+  flex: 1;
+}
+
+.detail-hero {
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 24px;
+}
+
+.detail-name {
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--text);
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+  margin: 0 0 10px;
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.detail-name[data-unknown="true"] .detail-name-text { color: var(--text-muted); font-style: italic; }
+
+.detail-name-text {
+  flex: 0 1 auto;
+  word-break: break-word;
+}
+
+/* Pencil button next to the title. Always visible for UNKNOWN names so
+   the rep is nudged to clean them up; subtle for named practices so the
+   header stays clean but editing remains one tap away. */
+.name-edit-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  min-width: 32px;
+  border: 1px solid transparent;
+  background: transparent;
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+  cursor: pointer;
+  color: var(--text-dim);
+  -webkit-appearance: none;
+  appearance: none;
+  align-self: center;
+  transition: background 120ms ease, color 120ms ease, border-color 120ms ease;
+}
+
+.name-edit-btn:active { background: var(--bg-soft); }
+
+.detail-name[data-unknown="true"] .name-edit-btn {
+  color: var(--accent);
+  border-color: var(--accent-soft);
+  background: var(--accent-soft);
+}
+
+.detail-name[data-unknown="true"] .name-edit-btn:active { background: #D9E5EE; }
+
+.custom-name-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.10em;
+  text-transform: uppercase;
+  color: var(--accent);
+  background: var(--accent-soft);
+  padding: 3px 8px;
+  border-radius: 6px;
+  white-space: nowrap;
+  align-self: center;
+}
+
+/* Inline name-edit form replaces the title in the hero while editing. */
+.name-edit-form {
+  display: grid;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.name-edit-input {
+  width: 100%;
+  min-height: var(--tap);
+  padding: 10px 14px;
+  border: 1px solid var(--accent);
+  border-radius: var(--radius);
+  font: inherit;
+  font-size: 18px;
+  font-weight: 600;
+  background: var(--bg);
+  color: var(--text);
+  -webkit-appearance: none;
+  appearance: none;
+  outline: none;
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.name-edit-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.name-edit-action {
+  min-height: var(--tap);
+  padding: 8px 16px;
+  border-radius: var(--radius);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.name-edit-action[data-variant="primary"] {
+  background: var(--accent); color: #fff; border: 1px solid var(--accent);
+}
+.name-edit-action[data-variant="primary"]:active { background: var(--accent-strong); }
+
+.name-edit-action[data-variant="ghost"] {
+  background: transparent; color: var(--text-muted); border: 1px solid var(--border);
+}
+.name-edit-action[data-variant="ghost"]:active { background: var(--bg-soft); }
+
+.name-edit-action[data-variant="danger"] {
+  background: transparent; color: #B23E3E; border: 1px solid #E5C9C9;
+}
+.name-edit-action[data-variant="danger"]:active { background: #FBEDED; }
+
+.detail-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+  align-items: center;
+}
+
+.tag {
+  font-size: 12px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--bg-soft);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+.tag-system { background: var(--accent-soft); color: var(--accent); border-color: transparent; font-weight: 600; }
+
+.detail-addr {
+  font-size: 14px;
+  color: var(--text-muted);
+  line-height: 1.55;
+  margin-bottom: 14px;
+}
+
+.cta-row { display: flex; gap: 10px; flex-wrap: wrap; }
+
+.cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--tap);
+  padding: 10px 18px;
+  border-radius: var(--radius);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+  background: var(--accent);
+  color: #fff;
+  border: 1px solid var(--accent);
+  -webkit-appearance: none;
+  appearance: none;
+  transition: background 120ms ease;
+}
+
+.cta:active { background: var(--accent-strong); }
+
+.cta-secondary {
+  background: var(--bg);
+  color: var(--accent);
+}
+
+.cta-secondary:active { background: var(--accent-soft); }
+
+.detail-block {
+  margin-bottom: 28px;
+}
+
+.detail-block h3 {
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin: 0 0 10px;
+  font-weight: 700;
+}
+
+.kv-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1px;
+  background: var(--border);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.kv {
+  background: var(--bg);
+  padding: 12px 14px;
+}
+
+.kv-num {
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+
+.kv-label {
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-top: 3px;
+  letter-spacing: 0.02em;
+}
+
+.body-text {
+  font-size: 14px;
+  color: var(--text);
+  line-height: 1.6;
+  background: var(--bg-soft);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+}
+
+.physician-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.physician-list li {
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--border);
+  font-size: 14px;
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.physician-list li:last-child { border-bottom: none; }
+
+.physician-role {
+  font-size: 11px;
+  color: var(--text-dim);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  font-weight: 600;
+}
+
+/* "new entrant" intel tone */
+.intel-tone[data-tone="entrant"] {
+  color: #fff;
+  background: #B23E3E;
+  border: 1px solid #B23E3E;
+}
+
+/* ─── Access & relationship card (account detail) ─── */
+.access-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 1px;
+  background: var(--border);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  margin-bottom: 12px;
+}
+
+@media (max-width: 560px) {
+  .access-grid { grid-template-columns: 1fr; }
+}
+
+.access-cell {
+  background: var(--bg);
+  padding: 12px 14px;
+  display: grid;
+  gap: 6px;
+}
+
+.access-cell .access-label {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.10em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.access-cell select {
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 32px 8px 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  font: inherit;
+  font-size: 14px;
+  background: var(--bg);
+  color: var(--text);
+  -webkit-appearance: none;
+  appearance: none;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'><path fill='%235A6573' d='M6 8.5L2 4.5h8z'/></svg>");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+}
+
+.access-cell select:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.access-notes-row label {
+  display: block;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.10em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 6px;
+}
+
+.access-notes-row textarea {
+  width: 100%;
+  min-height: 60px;
+  padding: 10px 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  font: inherit;
+  font-size: 14px;
+  background: var(--bg);
+  color: var(--text);
+  -webkit-appearance: none;
+  appearance: none;
+  resize: vertical;
+  line-height: 1.45;
+}
+
+.access-notes-row textarea:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.access-saved-stamp {
+  font-size: 11px;
+  color: var(--text-dim);
+  margin-top: 6px;
+}
+
+/* Restriction badge on account list rows */
+.restrict-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #fff;
+  background: #B23E3E;
+  padding: 3px 8px;
+  border-radius: 6px;
+  white-space: nowrap;
+}
+
+/* Birthday line on contact card */
+.contact-birthday {
+  font-size: 12px;
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.contact-birthday[data-soon="true"] {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* Upcoming birthdays panel in Contacts tab */
+.birthday-panel {
+  background: var(--accent-soft);
+  border: 1px solid #C4D6E0;
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  margin-bottom: 16px;
+}
+
+.birthday-panel-title {
+  font-size: 11px;
+  letter-spacing: 0.10em;
+  text-transform: uppercase;
+  color: var(--accent);
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+.birthday-row {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 10px;
+  align-items: baseline;
+  padding: 6px 0;
+  border-top: 1px solid rgba(26, 82, 118, 0.12);
+  font-size: 13px;
+}
+
+.birthday-row:first-of-type { border-top: none; }
+
+.birthday-row .when {
+  font-weight: 600;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+  min-width: 56px;
+}
+
+.birthday-row .who { color: var(--text); }
+.birthday-row .where { color: var(--text-muted); font-size: 12px; }
+
+/* ─── Account status (volume_engine / active / dabbler / dropped / never / no_data) ─── */
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 3px 8px;
+  border-radius: 6px;
+  white-space: nowrap;
+  border: 1px solid transparent;
+}
+
+.status-pill[data-status="volume_engine"] { color: #fff;            background: #1F6B47;             border-color: #1F6B47; }
+.status-pill[data-status="active"]        { color: #fff;            background: var(--accent);       border-color: var(--accent); }
+.status-pill[data-status="dabbler"]       { color: var(--tone-priority); background: var(--tone-priority-bg); border-color: transparent; }
+.status-pill[data-status="dropped"]       { color: #B23E3E;         background: #FBEDED;             border-color: #F1CACA; }
+.status-pill[data-status="never"]         { color: var(--text-dim); background: var(--bg-soft);      border-color: var(--border); }
+.status-pill[data-status="no_data"]       { color: var(--text-dim); background: transparent;         border-color: var(--border); }
+
+/* Trend arrow shown alongside QoQ delta */
+.trend {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+.trend[data-dir="up"]   { color: #1F6B47; }
+.trend[data-dir="down"] { color: #B23E3E; }
+.trend[data-dir="flat"] { color: var(--text-dim); }
+
+.trend::before {
+  font-size: 11px;
+  font-weight: 700;
+}
+.trend[data-dir="up"]::before   { content: "▲"; }
+.trend[data-dir="down"]::before { content: "▼"; }
+.trend[data-dir="flat"]::before { content: "▬"; font-size: 9px; vertical-align: 1px; }
+
+/* Callout boxes for status-driven coaching prompts */
+.callout {
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 4px;
+  margin-bottom: 16px;
+}
+
+.callout-title {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.callout-body {
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.callout[data-tone="danger"] {
+  background: #FBEDED;
+  border: 1px solid #F1CACA;
+  color: #6E1F1F;
+}
+.callout[data-tone="danger"] .callout-title { color: #B23E3E; }
+
+.callout[data-tone="warning"] {
+  background: var(--tone-priority-bg);
+  border: 1px solid #F0DBA8;
+  color: #6E4F0E;
+}
+.callout[data-tone="warning"] .callout-title { color: var(--tone-priority); }
+
+/* Per-provider volume table */
+.provider-table {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.provider-row {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: 14px;
+  align-items: baseline;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+  font-size: 14px;
+}
+
+.provider-row:last-child { border-bottom: none; }
+
+.provider-name {
+  font-weight: 500;
+  color: var(--text);
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.provider-target-badge {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--accent);
+  background: var(--accent-soft);
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+.provider-co-badge {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--tone-warm);
+  background: var(--tone-warm-bg);
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+.provider-q1 {
+  font-size: 16px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+
+.provider-avg {
+  font-size: 12px;
+  color: var(--text-dim);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  min-width: 64px;
+}
+
+.provider-row-foot {
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-top: 2px;
+  grid-column: 1 / -1;
+}
+
+/* Volume stats triplet (Q1 / Q4 / Q3) inside detail */
+.volume-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1px;
+  background: var(--border);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  margin-bottom: 14px;
+}
+
+.volume-stat {
+  background: var(--bg);
+  padding: 12px 14px;
+}
+
+.volume-stat-num {
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+
+.volume-stat-label {
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-top: 3px;
+  letter-spacing: 0.02em;
+}
+
+/* Compact briefing list — used for needs-attention + drop-offs */
+.compact-list {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.compact-row {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: 12px;
+  align-items: center;
+  padding: 12px 18px;
+  border-bottom: 1px solid var(--border);
+  width: 100%;
+  background: var(--bg);
+  border-top: none; border-left: none; border-right: none;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  min-height: var(--tap);
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.compact-row:last-child { border-bottom: none; }
+.compact-row:active { background: var(--bg-soft); }
+
+.compact-name {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.compact-name[data-unknown="true"] { color: var(--text-muted); font-style: italic; }
+
+.compact-meta {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.compact-num {
+  font-size: 13px;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* ─── Staff contacts ────────────────────────────────── */
+.staff-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.staff-action {
+  flex: 1 1 140px;
+  min-height: var(--tap);
+  padding: 10px 14px;
+  border-radius: var(--radius);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  background: var(--bg);
+  color: var(--accent);
+  border: 1px solid var(--accent);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  -webkit-appearance: none;
+  appearance: none;
+  text-align: center;
+}
+
+.staff-action:active { background: var(--accent-soft); }
+.staff-action[disabled] { opacity: 0.5; cursor: not-allowed; }
+
+.contact-list {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+
+.contact-card {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+}
+
+.contact-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+
+.contact-name {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.role-badge {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 4px 8px;
+  border-radius: var(--radius-sm);
+  background: var(--accent-soft);
+  color: var(--accent);
+  white-space: nowrap;
+}
+
+.contact-meta {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 4px;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.contact-meta a {
+  color: var(--accent);
+  text-decoration: none;
+  display: inline-block;
+  min-height: 28px;
+  line-height: 28px;
+}
+
+.contact-meta a:active { text-decoration: underline; }
+
+.contact-notes {
+  font-size: 13px;
+  color: var(--text-muted);
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.contact-card-foot {
+  display: flex;
+  gap: 6px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+
+.contact-mini {
+  min-height: 32px;
+  padding: 6px 12px;
+  border-radius: var(--radius-sm);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  background: transparent;
+  color: var(--text-muted);
+  border: 1px solid var(--border);
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.contact-mini:active { background: var(--bg-soft); }
+.contact-mini[data-variant="danger"] { color: #B23E3E; border-color: #E5C9C9; }
+.contact-mini[data-variant="danger"]:active { background: #FBEDED; }
+
+/* Hidden file input — paired with a label-styled button */
+.card-file-input {
+  position: absolute;
+  width: 1px; height: 1px;
+  padding: 0; margin: -1px; overflow: hidden;
+  clip: rect(0,0,0,0); white-space: nowrap; border: 0;
+}
+
+/* Inline contact form */
+.contact-form {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  display: grid;
+  gap: 12px;
+}
+
+.form-row { display: grid; gap: 6px; }
+.form-row[data-cols="2"] {
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+@media (max-width: 480px) {
+  .form-row[data-cols="2"] { grid-template-columns: 1fr; }
+}
+
+.form-label {
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  font-weight: 700;
+}
+
+.form-input, .form-select, .form-textarea {
+  width: 100%;
+  min-height: var(--tap);
+  padding: 10px 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  font: inherit;
+  font-size: 16px;
+  background: var(--bg);
+  color: var(--text);
+  -webkit-appearance: none;
+  appearance: none;
+  outline: none;
+  transition: border-color 120ms ease, box-shadow 120ms ease;
+}
+
+.form-textarea {
+  min-height: 80px;
+  resize: vertical;
+  line-height: 1.4;
+}
+
+.form-select {
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'><path fill='%235A6573' d='M6 8.5L2 4.5h8z'/></svg>");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  padding-right: 32px;
+}
+
+.form-input:focus, .form-select:focus, .form-textarea:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.form-actions {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+}
+
+.form-action {
+  min-height: var(--tap);
+  padding: 10px 18px;
+  border-radius: var(--radius);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.form-action[data-variant="primary"] {
+  background: var(--accent);
+  color: #fff;
+  border: 1px solid var(--accent);
+}
+
+.form-action[data-variant="primary"]:active { background: var(--accent-strong); }
+
+.form-action[data-variant="ghost"] {
+  background: transparent;
+  color: var(--text-muted);
+  border: 1px solid var(--border);
+}
+
+.form-action[data-variant="ghost"]:active { background: var(--bg-soft); }
+
+/* OCR / scan progress */
+.scan-status {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 14px;
+}
+
+.scan-preview {
+  width: 64px;
+  height: 64px;
+  border-radius: var(--radius-sm);
+  object-fit: cover;
+  background: var(--bg-soft);
+  border: 1px solid var(--border);
+}
+
+.scan-msg {
+  font-size: 13px;
+  color: var(--text);
+  font-weight: 500;
+}
+
+.scan-sub {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-top: 4px;
+}
+
+.spinner {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--accent-soft);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+  margin-right: 8px;
+  vertical-align: -2px;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* Contacts tab list */
+.contact-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 14px;
+  align-items: center;
+  width: 100%;
+  padding: 14px 18px;
+  background: var(--bg);
+  border: none;
+  border-bottom: 1px solid var(--border);
+  border-top: none; border-left: none; border-right: none;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  min-height: var(--tap);
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.contact-row:last-child { border-bottom: none; }
+.contact-row:active { background: var(--bg-soft); }
+
+.contact-row-name {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--text);
+}
+
+.contact-row-sub {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-top: 3px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+.contact-row-side {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+/* Account row contacts badge */
+.contacts-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--accent);
+  background: var(--accent-soft);
+  padding: 3px 8px;
+  border-radius: 999px;
+  margin-right: 4px;
+}
+
+.contacts-badge::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+/* ─── Voice notes — floating mic + bottom panel ─────────── */
+.voice-fab {
+  position: fixed;
+  right: max(20px, env(safe-area-inset-right));
+  bottom: calc(max(20px, env(safe-area-inset-bottom)) + 8px);
+  z-index: 110;
+  display: none;
+}
+
+/* Mic only shows when the detail overlay is open. */
+.detail[data-open="true"] ~ .voice-fab,
+body.detail-open .voice-fab { display: block; }
+
+.voice-mic {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  border: none;
+  background: var(--accent);
+  color: #fff;
+  font-size: 24px;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(15,25,40,0.18), 0 1px 3px rgba(15,25,40,0.10);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  -webkit-appearance: none;
+  appearance: none;
+  transition: background 120ms ease, transform 120ms ease;
+}
+
+.voice-mic:active { transform: scale(0.96); background: var(--accent-strong); }
+
+.voice-mic[data-recording="true"] {
+  background: #B23E3E;
+  animation: voice-pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes voice-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(178,62,62,0.50), 0 4px 14px rgba(15,25,40,0.18); }
+  50%      { box-shadow: 0 0 0 12px rgba(178,62,62,0.00), 0 4px 14px rgba(15,25,40,0.18); }
+}
+
+.voice-panel {
+  position: fixed;
+  inset: auto 0 0 0;
+  z-index: 120;
+  background: var(--bg);
+  border-top: 1px solid var(--border);
+  box-shadow: 0 -10px 30px rgba(15,25,40,0.10);
+  max-height: 85vh;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  display: none;
+  flex-direction: column;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.voice-panel[data-open="true"] { display: flex; }
+
+.voice-panel-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 14px var(--pad-lg);
+  border-bottom: 1px solid var(--border);
+  background: var(--bg);
+  position: sticky;
+  top: 0;
+}
+
+.voice-panel-title { font-size: 13px; font-weight: 600; color: var(--text); }
+.voice-panel-context {
+  font-size: 11px;
+  color: var(--text-dim);
+  margin-top: 2px;
+  letter-spacing: 0.02em;
+}
+
+.voice-panel-close {
+  min-width: var(--tap);
+  min-height: var(--tap);
+  padding: 8px 12px;
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 18px;
+  cursor: pointer;
+  border-radius: var(--radius-sm);
+  -webkit-appearance: none;
+  appearance: none;
+}
+.voice-panel-close:active { background: var(--bg-soft); }
+
+.voice-panel-body {
+  padding: 16px var(--pad-lg) calc(20px + env(safe-area-inset-bottom));
+  display: grid;
+  gap: 14px;
+}
+
+.voice-status {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  background: var(--bg-soft);
+  border-radius: var(--radius);
+  font-size: 13px;
+  color: var(--text);
+}
+
+.voice-status[data-state="recording"] { background: #FBEDED; color: #6E1F1F; }
+.voice-status[data-state="error"]     { background: #FBEDED; color: #6E1F1F; }
+.voice-status[data-state="processing"] { background: var(--accent-soft); color: var(--accent); }
+
+.voice-block-label {
+  font-size: 10px;
+  letter-spacing: 0.10em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  font-weight: 700;
+  margin-bottom: 6px;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+
+.voice-text {
+  background: var(--bg-soft);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px 14px;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--text);
+  white-space: pre-wrap;
+  word-break: break-word;
+  min-height: 48px;
+}
+
+.voice-text[data-empty="true"] { color: var(--text-dim); font-style: italic; }
+
+.voice-text-cleaned {
+  background: var(--bg);
+  border: 1px solid var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.voice-fallback {
+  width: 100%;
+  min-height: 100px;
+  padding: 12px 14px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  font: inherit;
+  font-size: 14px;
+  background: var(--bg);
+  color: var(--text);
+  resize: vertical;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.voice-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.voice-action {
+  min-height: var(--tap);
+  padding: 10px 16px;
+  border-radius: var(--radius);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+  flex: 1 1 140px;
+}
+
+.voice-action[data-variant="primary"] {
+  background: var(--accent); color: #fff; border: 1px solid var(--accent);
+}
+.voice-action[data-variant="primary"]:active { background: var(--accent-strong); }
+
+.voice-action[data-variant="secondary"] {
+  background: var(--bg); color: var(--accent); border: 1px solid var(--accent);
+}
+.voice-action[data-variant="secondary"]:active { background: var(--accent-soft); }
+
+.voice-action[data-variant="ghost"] {
+  background: transparent; color: var(--text-muted); border: 1px solid var(--border);
+}
+.voice-action[data-variant="ghost"]:active { background: var(--bg-soft); }
+
+.voice-action[disabled] { opacity: 0.5; cursor: not-allowed; }
+
+/* ─── Tasks ─────────────────────────────────────── */
+.task-list {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.task-row {
+  display: grid;
+  grid-template-columns: 28px 1fr auto;
+  gap: 12px;
+  align-items: start;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg);
+  min-height: var(--tap);
+}
+
+.task-row:last-child { border-bottom: none; }
+
+.task-check {
+  width: 22px;
+  height: 22px;
+  border: 1.5px solid var(--border-strong);
+  border-radius: 5px;
+  background: var(--bg);
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 1px;
+  flex-shrink: 0;
+}
+
+.task-check:active { background: var(--bg-soft); }
+.task-check[data-checked="true"] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+.task-check[data-checked="true"]::after { content: "✓"; font-size: 13px; font-weight: 700; }
+
+.task-text {
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--text);
+  word-break: break-word;
+}
+
+.task-row[data-completed="true"] .task-text {
+  text-decoration: line-through;
+  color: var(--text-dim);
+}
+
+.task-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 4px;
+  font-size: 12px;
+  color: var(--text-muted);
+  align-items: center;
+}
+
+.task-due {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+.task-due[data-when="overdue"]  { color: #B23E3E; }
+.task-due[data-when="today"]    { color: var(--tone-priority); }
+.task-due[data-when="upcoming"] { color: var(--text-muted); }
+.task-due[data-when="completed"]{ color: var(--text-dim); }
+
+.task-priority {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 2px 7px;
+  border-radius: 5px;
+}
+.task-priority[data-pri="urgent"] { color: #B23E3E; background: #FBEDED; }
+
+.task-account-link {
+  font-size: 11px;
+  color: var(--accent);
+  font-weight: 500;
+}
+
+.task-side {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.task-action-btn {
+  min-height: 32px;
+  min-width: 32px;
+  padding: 4px 8px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text-muted);
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.task-action-btn:active { background: var(--bg-soft); }
+.task-action-btn[data-variant="danger"] { color: #B23E3E; border-color: #E5C9C9; }
+
+.completed-toggle {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 12px 18px;
+  background: var(--bg);
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius);
+  font: inherit;
+  font-size: 13px;
+  color: var(--text-muted);
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+  margin-top: 10px;
+}
+.completed-toggle:active { background: var(--bg-soft); }
+
+.tasks-due-list .task-row {
+  cursor: pointer;
+}
+.tasks-due-list .task-row:active { background: var(--bg-soft); }
+
+.tasks-due-show-all {
+  display: block;
+  width: 100%;
+  padding: 12px;
+  font: inherit;
+  font-size: 13px;
+  color: var(--accent);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-top: none;
+  cursor: pointer;
+  text-align: center;
+  -webkit-appearance: none;
+  appearance: none;
+  border-radius: 0 0 var(--radius) var(--radius);
+}
+.tasks-due-show-all:active { background: var(--accent-soft); }
+
+.bulk-bar {
+  position: sticky;
+  top: 56px;
+  background: var(--accent);
+  color: #fff;
+  padding: 10px 16px;
+  border-radius: var(--radius);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+  z-index: 10;
+}
+
+.bulk-bar button {
+  min-height: 36px;
+  padding: 6px 14px;
+  border: 1px solid #fff;
+  background: transparent;
+  color: #fff;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.bulk-bar button:active { background: rgba(255,255,255,0.15); }
+
+/* Voice-extracted task chips inside the voice panel */
+.voice-extracted-tasks {
+  display: grid;
+  gap: 6px;
+}
+
+.voice-extracted-task {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  font-size: 13px;
+}
+
+.voice-extracted-task[data-added="true"] {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.voice-extracted-task button {
+  min-height: 32px;
+  padding: 5px 12px;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--accent);
+  background: var(--bg);
+  color: var(--accent);
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.voice-extracted-task button:active { background: var(--accent-soft); }
+.voice-extracted-task button[disabled] {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #fff;
+  opacity: 1;
+  cursor: default;
+}
+
+/* Saved notes section in account detail */
+.notes-list {
+  display: grid;
+  gap: 10px;
+}
+
+.note-card {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px 14px;
+}
+
+.note-card[data-needs-cleanup="true"] {
+  border-color: #F0DBA8;
+  background: var(--tone-priority-bg);
+}
+
+.note-card-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.note-when {
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.note-cleanup-flag {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--tone-priority);
+  background: #fff;
+  padding: 3px 8px;
+  border-radius: 6px;
+  white-space: nowrap;
+}
+
+.note-text {
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--text);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.note-actions {
+  display: flex;
+  gap: 6px;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+  flex-wrap: wrap;
+}
+
+.note-mini {
+  min-height: 32px;
+  padding: 6px 12px;
+  border-radius: var(--radius-sm);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  background: transparent;
+  color: var(--text-muted);
+  border: 1px solid var(--border);
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.note-mini:active { background: var(--bg-soft); }
+.note-mini[data-variant="primary"] { color: var(--accent); border-color: var(--accent); }
+.note-mini[data-variant="primary"]:active { background: var(--accent-soft); }
+.note-mini[data-variant="danger"] { color: #B23E3E; border-color: #E5C9C9; }
+.note-mini[data-variant="danger"]:active { background: #FBEDED; }
+
+/* Hide scrollbars on the chips row when overflow occurs (rare on iPad) */
+.chip-row::-webkit-scrollbar { display: none; }
+
+/* Reduce tap delays */
+button, .chip, .tab { touch-action: manipulation; }
+
+/* Focus visibility for keyboard users without affecting touch */
+:focus { outline: none; }
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-mark">Field OS</span>
+        <span class="brand-name">Demo</span>
+      </div>
+      <div class="brand-sub" id="vintageStamp"></div>
+    </div>
+    <nav class="tabs" role="tablist">
+      <button class="tab" role="tab" aria-selected="true" data-view="briefing">Briefing</button>
+      <button class="tab" role="tab" aria-selected="false" data-view="accounts">Accounts</button>
+      <button class="tab" role="tab" aria-selected="false" data-view="tasks">Tasks</button>
+      <button class="tab" role="tab" aria-selected="false" data-view="contacts">Contacts</button>
+    </nav>
+  </header>
+
+  <!-- ─── BRIEFING VIEW ─── -->
+  <main class="view" data-view="briefing" data-active="true">
+    <section class="section" id="territorySection">
+      <div class="section-head">
+        <h2 class="section-title">Territory — current quarter</h2>
+        <span class="section-aside" id="territoryAside"></span>
+      </div>
+      <div class="stat-grid" id="territoryStats"></div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <h2 class="section-title">Territory snapshot</h2>
+        <span class="section-aside" id="snapshotAside"></span>
+      </div>
+      <div class="stat-grid" id="statGrid"></div>
+    </section>
+
+    <section class="section" id="tasksDueSection" style="display:none;">
+      <div class="section-head">
+        <h2 class="section-title">Tasks due</h2>
+        <span class="section-aside" id="tasksDueAside"></span>
+      </div>
+      <div id="tasksDueContent"></div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <h2 class="section-title">Volume engines</h2>
+        <span class="section-aside">Top 15 by current-quarter volume</span>
+      </div>
+      <div class="engine-list" id="engineList"></div>
+    </section>
+
+    <section class="section" id="needsAttentionSection" style="display:none;">
+      <div class="section-head">
+        <h2 class="section-title">Needs attention</h2>
+        <span class="section-aside">QoQ down, Q4 ≥ 3</span>
+      </div>
+      <div class="compact-list" id="needsAttentionList"></div>
+    </section>
+
+    <section class="section" id="dropOffsSection" style="display:none;">
+      <div class="section-head">
+        <h2 class="section-title">Drop-offs</h2>
+        <span class="section-aside">0 this quarter, ordered in prior 4 quarters</span>
+      </div>
+      <div class="compact-list" id="dropOffsList"></div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <h2 class="section-title">Competitive intel</h2>
+        <span class="section-aside">Tap an account for system-level detail</span>
+      </div>
+      <div class="intel-grid" id="intelGrid"></div>
+    </section>
+
+  </main>
+
+  <!-- ─── ACCOUNTS VIEW ─── -->
+  <main class="view" data-view="accounts">
+    <div class="search">
+      <span class="search-icon" aria-hidden="true">⌕</span>
+      <input
+        class="search-input"
+        id="searchInput"
+        type="search"
+        autocomplete="off"
+        autocorrect="off"
+        autocapitalize="off"
+        spellcheck="false"
+        enterkeyhint="search"
+        placeholder="Search practice, city, physician, system, address"
+        aria-label="Search accounts"
+      >
+      <button class="search-clear" id="searchClear" aria-label="Clear search">✕</button>
+    </div>
+
+    <div class="chip-row" id="tierChips" role="group" aria-label="Filter by tier">
+      <span class="chip-row-label">Tier</span>
+    </div>
+
+    <div class="chip-row" id="clusterChips" role="group" aria-label="Filter by cluster">
+      <span class="chip-row-label">Cluster</span>
+    </div>
+
+    <div class="chip-row" id="statusChips" role="group" aria-label="Filter by status">
+      <span class="chip-row-label">Status</span>
+    </div>
+
+    <div class="results-meta">
+      <span><strong id="resultsCount">0</strong> accounts</span>
+      <button id="clearFilters" class="chip" style="display:none;">Clear filters</button>
+    </div>
+
+    <div id="accountResults"></div>
+  </main>
+
+  <!-- ─── TASKS VIEW ─── -->
+  <main class="view" data-view="tasks">
+    <div class="search">
+      <span class="search-icon" aria-hidden="true">⌕</span>
+      <input
+        class="search-input"
+        id="taskSearchInput"
+        type="search"
+        autocomplete="off"
+        autocorrect="off"
+        autocapitalize="off"
+        spellcheck="false"
+        enterkeyhint="search"
+        placeholder="Search task or account"
+        aria-label="Search tasks"
+      >
+      <button class="search-clear" id="taskSearchClear" aria-label="Clear search">✕</button>
+    </div>
+
+    <div class="chip-row" id="taskFilterChips" role="group" aria-label="Filter tasks">
+      <span class="chip-row-label">Filter</span>
+    </div>
+
+    <div class="results-meta">
+      <span><strong id="taskResultsCount">0</strong> tasks</span>
+      <span class="section-aside" id="tasksHint"></span>
+    </div>
+
+    <div id="taskResults"></div>
+  </main>
+
+  <!-- ─── CONTACTS VIEW ─── -->
+  <main class="view" data-view="contacts">
+    <div class="search">
+      <span class="search-icon" aria-hidden="true">⌕</span>
+      <input
+        class="search-input"
+        id="contactSearchInput"
+        type="search"
+        autocomplete="off"
+        autocorrect="off"
+        autocapitalize="off"
+        spellcheck="false"
+        enterkeyhint="search"
+        placeholder="Search contact, role, or account"
+        aria-label="Search contacts"
+      >
+      <button class="search-clear" id="contactSearchClear" aria-label="Clear search">✕</button>
+    </div>
+
+    <div class="results-meta">
+      <span><strong id="contactsCount">0</strong> contacts</span>
+      <span class="section-aside" id="contactsHint"></span>
+    </div>
+
+    <div id="contactsResults"></div>
+  </main>
+</div>
+
+<!-- ─── DETAIL OVERLAY ─── -->
+<div class="detail" id="detailView" role="dialog" aria-modal="true" aria-label="Practice detail">
+  <div class="detail-bar">
+    <div class="detail-bar-inner">
+      <button class="back" id="detailBack" aria-label="Back to accounts">← Accounts</button>
+    </div>
+  </div>
+  <div class="detail-content" id="detailContent"></div>
+</div>
+
+<!-- ─── VOICE NOTE FAB ─── -->
+<div class="voice-fab" id="voiceFab">
+  <button class="voice-mic" id="voiceMic" aria-label="Record voice note" type="button">🎤</button>
+</div>
+
+<!-- ─── VOICE NOTE PANEL ─── -->
+<div class="voice-panel" id="voicePanel" role="dialog" aria-modal="true" aria-label="Voice note">
+  <div class="voice-panel-bar">
+    <div>
+      <div class="voice-panel-title" id="voicePanelTitle">Voice note</div>
+      <div class="voice-panel-context" id="voicePanelContext"></div>
+    </div>
+    <button class="voice-panel-close" id="voicePanelClose" aria-label="Close voice note panel" type="button">✕</button>
+  </div>
+  <div class="voice-panel-body" id="voicePanelBody"></div>
+</div>
+
+<script>
+"use strict";
+
+/* ───────────────────────── Embedded data ───────────────────────── */
+const PRACTICES = /*__PRACTICES_DATA__*/[];
+const TERRITORY_TOTALS = /*__TERRITORY_TOTALS__*/null;
+const DATA_VINTAGE = /*__DATA_VINTAGE__*/"";
+
+/* ───────────────────────── Domain knowledge ────────────────────── */
+const CLUSTER_NAMES = {
+  metro_north:    "Metro North",
+  metro_south:    "Metro South",
+  suburb_east:    "Suburb East",
+  suburb_west:    "Suburb West",
+  rural_corridor: "Rural Corridor",
+  expansion_zone: "Expansion Zone",
+};
+
+const CLUSTER_ORDER = [
+  "metro_north", "metro_south", "suburb_east",
+  "suburb_west", "rural_corridor", "expansion_zone",
+];
+
+const PAYER_NOTES = {
+  metro_north:    "Mixed payer terrain. Verify coverage per case — do not lead with blanket coverage claims.",
+  metro_south:    "Commercial-heavy. Lead with workflow + per-patient eligibility.",
+  suburb_east:    "Mixed terrain. Verify UM vendor per case; patient-assistance angle resolves most concerns.",
+  suburb_west:    "Mostly commercial. Coverage solid for most plans; check prior-auth requirements.",
+  rural_corridor: "Traditional Medicare-heavy. Lead with the unit-economics story.",
+  expansion_zone: "Unknown payer mix — verify per case. Discovery posture, not pitch posture.",
+};
+
+const INTEL = {
+  "North Health":     { tone: "warm",     line: "Existing pilot — leverage the relationship." },
+  "Eastside Group":   { tone: "priority", line: "Largest single account in the territory; highest-leverage." },
+  "Regional One":     { tone: "cold",     line: "Competitor-loyal. Pitch complementary use, not displacement." },
+  "Acme Specialty":   { tone: "neutral",  line: "Mixed signals. Diagnose before committing cadence." },
+  "New Entrant":      { tone: "entrant",  line: "Recently-funded competitor. Track but don't react yet." },
+};
+
+const INTEL_DISPLAY_ORDER = [
+  "North Health", "Eastside Group", "Regional One", "Acme Specialty", "New Entrant",
+];
+
+const STATUS_LABELS = {
+  volume_engine: "Volume engine",
+  active:        "Active",
+  dabbler:       "Dabbler",
+  dropped:       "Drop-off",
+  never:         "Never ordered",
+  no_data:       "No CRM data",
+};
+
+const STATUS_FILTER_ORDER = ["volume_engine", "active", "dabbler", "dropped", "never"];
+
+// Coaching note for the dabbler callout — generic placeholder.
+const DABBLER_COACHING = "Target: convert 8–10 dabblers into recurring quarterly orderers in 6 months.";
+
+/* ───────────────────────── State ────────────────────────────────── */
+const state = {
+  view: "briefing",
+  query: "",
+  tierFilter: new Set(),
+  clusterFilter: new Set(),
+  statusFilter: new Set(),
+  detailId: null,
+  // Contacts
+  contacts: [],
+  contactsQuery: "",
+  // Access records — keyed by address_key, single dict
+  access: {},
+  // Custom practice names — keyed by address_key. {name, updated_at}.
+  customNames: {},
+  // Inline name-edit UI on the open detail
+  editingName: false,
+  nameDraft: "",
+  // Per-account notes log {address_key: [{id, text, raw, created_at, needs_cleanup}]}
+  notes: {},
+  // Tasks — flat array, filter/search applied on render
+  tasks: [],
+  tasksFilter: "all",
+  tasksQuery: "",
+  tasksSelected: new Set(),
+  showCompletedInDetail: false,
+  // Inline task-form per practice (only one open at a time across all detail blocks)
+  taskFormOpen: false,
+  taskFormDraft: null,
+  // Tasks pre-extracted from a voice note (shown as "Add to tasks" buttons)
+  voiceExtractedTasks: [],
+  // Voice-note panel state
+  voiceOpen: false,
+  voiceState: "idle",   // idle | recording | processing | complete | error | unavailable
+  voiceRaw: "",
+  voiceCleaned: "",
+  voiceError: "",
+  voiceRecognition: null,
+  voiceSilenceTimer: null,
+  voiceFallbackText: "",
+  // Form: when set, render an inline form on the open detail (or on the
+  // contact-edit row in the Contacts tab). editingContactId === null means
+  // "new contact"; a string means "edit this id".
+  formOpen: false,
+  editingContactId: null,
+  formDraft: null,
+  // Scan flow
+  scanState: "idle",      // idle | reading | done | error
+  scanPreviewURL: null,
+  scanError: null,
+};
+
+const CONTACTS_KEY = "field_os_contacts_v1";
+const ROLE_OPTIONS = [
+  "Nurse",
+  "Nurse Navigator",
+  "MA",
+  "Office Manager",
+  "Pathology",
+  "Billing",
+  "Scheduler",
+  "Other",
+];
+
+const ACCESS_KEY = "field_os_access_v1";
+
+const CUSTOM_NAMES_KEY = "field_os_custom_names_v1";
+
+const NOTES_KEY = "field_os_notes_v1";
+const TASKS_KEY = "field_os_tasks_v1";
+
+const TASK_PRIORITY_OPTIONS = [["normal", "Normal"], ["urgent", "Urgent"]];
+const TASK_FILTERS = ["all", "today", "overdue", "upcoming", "completed"];
+const TASK_FILTER_LABELS = { all: "All", today: "Today", overdue: "Overdue", upcoming: "Upcoming", completed: "Completed" };
+const ANTHROPIC_KEY_STORAGE = "field_os_anthropic_key";
+const VOICE_SILENCE_MS = 3000;
+const ANTHROPIC_MODEL = "claude-sonnet-4-6";
+const ANTHROPIC_CLEANUP_SYSTEM =
+`Rewrite this voice note into two sections.
+
+NOTES: Concise professional notes suitable for a sales CRM. Keep all names, dates, and specific details. Remove filler words. Past tense. 2-4 sentences max.
+
+TASKS: Extract any action items or follow-ups mentioned. Each task on its own line. Include who/what/when if stated. If no tasks mentioned, return TASKS: none.
+
+Respond in this exact format:
+NOTES:
+[cleaned notes]
+
+TASKS:
+- [task 1]
+- [task 2]`;
+
+// Parse the model's two-section response into { notes, tasks[] }. Tolerant
+// of slight format drift (case-insensitive headers, extra blank lines, the
+// "none" sentinel, and the occasional missing TASKS section).
+function parseCleanupResponse(text) {
+  const out = { notes: "", tasks: [] };
+  if (!text) return out;
+  const m = /NOTES\s*:\s*([\s\S]*?)(?:\n\s*TASKS\s*:\s*([\s\S]*))?$/i.exec(text.trim());
+  if (!m) {
+    out.notes = text.trim();
+    return out;
+  }
+  out.notes = (m[1] || "").trim();
+  const tasksRaw = (m[2] || "").trim();
+  if (tasksRaw && !/^none\b/i.test(tasksRaw)) {
+    out.tasks = tasksRaw
+      .split("\n")
+      .map(line => line.replace(/^[-*•]\s*/, "").trim())
+      .filter(line => line && !/^none\b/i.test(line));
+  }
+  return out;
+}
+
+// Each option pair: [storage value, display label]. Storage values stay
+// stable so future feature flags / filters can compare against them.
+const RELATIONSHIP_OPTIONS = [
+  ["",          "—"],
+  ["cold",      "Cold"],
+  ["warm",      "Warm"],
+  ["active",    "Active"],
+  ["restricted","Restricted"],
+];
+const ACCESS_POLICY_OPTIONS = [
+  ["",                "—"],
+  ["open",            "Open"],
+  ["by_appointment",  "By appointment"],
+  ["no_reps_allowed", "No reps allowed"],
+  ["unknown",         "Unknown"],
+];
+const PREFERRED_CONTACT_OPTIONS = [
+  ["",          "—"],
+  ["in_person", "In person"],
+  ["email",     "Email"],
+  ["fedex",     "FedEx"],
+  ["phone",     "Phone"],
+  ["unknown",   "Unknown"],
+];
+
+// Row gets a red restriction badge when either of these is true.
+const ACCESS_RESTRICTED_VALUES = new Set(["restricted"]);
+const ACCESS_POLICY_BLOCKED_VALUES = new Set(["no_reps_allowed"]);
+
+function loadContacts() {
+  try {
+    const raw = localStorage.getItem(CONTACTS_KEY);
+    if (!raw) return [];
+    const arr = JSON.parse(raw);
+    return Array.isArray(arr) ? arr : [];
+  } catch (_e) {
+    return [];
+  }
+}
+
+function saveContacts() {
+  try {
+    localStorage.setItem(CONTACTS_KEY, JSON.stringify(state.contacts));
+  } catch (e) {
+    // Quota or private-browsing — surface inline rather than failing silently.
+    alert("Could not save contacts (storage may be full or private-browsing blocked it).");
+  }
+}
+
+function loadAccess() {
+  try {
+    const raw = localStorage.getItem(ACCESS_KEY);
+    if (!raw) return {};
+    const obj = JSON.parse(raw);
+    return (obj && typeof obj === "object" && !Array.isArray(obj)) ? obj : {};
+  } catch (_e) {
+    return {};
+  }
+}
+
+function saveAccess() {
+  try {
+    localStorage.setItem(ACCESS_KEY, JSON.stringify(state.access));
+  } catch (_e) {
+    alert("Could not save access info (storage may be full).");
+  }
+}
+
+function accessForPractice(p) {
+  const key = addressKey(p);
+  if (!key) return null;
+  return state.access[key] || null;
+}
+
+function isAccessRestricted(p) {
+  const a = accessForPractice(p);
+  if (!a) return false;
+  return ACCESS_RESTRICTED_VALUES.has(a.relationship || "") ||
+         ACCESS_POLICY_BLOCKED_VALUES.has(a.access_policy || "");
+}
+
+/* ─── Custom practice names ─── */
+function loadCustomNames() {
+  try {
+    const raw = localStorage.getItem(CUSTOM_NAMES_KEY);
+    if (!raw) return {};
+    const obj = JSON.parse(raw);
+    return (obj && typeof obj === "object" && !Array.isArray(obj)) ? obj : {};
+  } catch (_e) {
+    return {};
+  }
+}
+
+function saveCustomNames() {
+  try {
+    localStorage.setItem(CUSTOM_NAMES_KEY, JSON.stringify(state.customNames));
+  } catch (_e) {
+    alert("Could not save practice name (storage may be full).");
+  }
+}
+
+function customNameFor(p) {
+  const key = addressKey(p);
+  if (!key) return null;
+  const entry = state.customNames[key];
+  return (entry && entry.name) ? entry.name : null;
+}
+
+function displayName(p) {
+  return customNameFor(p) || (p && p.name) || "";
+}
+
+function setCustomName(p, name) {
+  const key = addressKey(p);
+  if (!key) return;
+  const trimmed = (name || "").trim();
+  // Empty / matches embedded name → drop the override entirely (revert).
+  if (!trimmed || trimmed === (p.name || "").trim()) {
+    delete state.customNames[key];
+  } else {
+    state.customNames[key] = { name: trimmed, updated_at: new Date().toISOString() };
+  }
+  saveCustomNames();
+}
+
+function clearCustomName(p) {
+  const key = addressKey(p);
+  if (!key) return;
+  delete state.customNames[key];
+  saveCustomNames();
+}
+
+/* ─── Per-account notes ─── */
+function loadNotes() {
+  try {
+    const raw = localStorage.getItem(NOTES_KEY);
+    if (!raw) return {};
+    const obj = JSON.parse(raw);
+    return (obj && typeof obj === "object" && !Array.isArray(obj)) ? obj : {};
+  } catch (_e) {
+    return {};
+  }
+}
+
+function saveNotes() {
+  try {
+    localStorage.setItem(NOTES_KEY, JSON.stringify(state.notes));
+  } catch (_e) {
+    alert("Could not save note (storage may be full).");
+  }
+}
+
+function notesForPractice(p) {
+  const key = addressKey(p);
+  if (!key) return [];
+  return state.notes[key] || [];
+}
+
+function appendNote(p, { text, raw, needsCleanup }) {
+  const key = addressKey(p);
+  if (!key) return null;
+  const arr = state.notes[key] || [];
+  const note = {
+    id: newId(),
+    text: (text || "").trim(),
+    raw: (raw || "").trim(),
+    created_at: new Date().toISOString(),
+    needs_cleanup: !!needsCleanup,
+  };
+  arr.push(note);
+  state.notes[key] = arr;
+  saveNotes();
+  return note;
+}
+
+function updateNote(noteId, patch) {
+  for (const key of Object.keys(state.notes)) {
+    const arr = state.notes[key];
+    const idx = arr.findIndex(n => n.id === noteId);
+    if (idx >= 0) {
+      arr[idx] = { ...arr[idx], ...patch };
+      saveNotes();
+      return arr[idx];
+    }
+  }
+  return null;
+}
+
+function deleteNote(noteId) {
+  for (const key of Object.keys(state.notes)) {
+    const arr = state.notes[key];
+    const idx = arr.findIndex(n => n.id === noteId);
+    if (idx >= 0) {
+      arr.splice(idx, 1);
+      if (!arr.length) delete state.notes[key];
+      saveNotes();
+      return true;
+    }
+  }
+  return false;
+}
+
+/* ─── Tasks ─── */
+function loadTasks() {
+  try {
+    const raw = localStorage.getItem(TASKS_KEY);
+    if (!raw) return [];
+    const arr = JSON.parse(raw);
+    return Array.isArray(arr) ? arr : [];
+  } catch (_e) { return []; }
+}
+
+function saveTasks() {
+  try {
+    localStorage.setItem(TASKS_KEY, JSON.stringify(state.tasks));
+  } catch (_e) {
+    alert("Could not save task (storage may be full).");
+  }
+}
+
+function todayISODate() {
+  const n = new Date();
+  return new Date(n.getFullYear(), n.getMonth(), n.getDate()).toISOString().slice(0, 10);
+}
+
+function dueClassification(task, today = todayISODate()) {
+  if (task.completed) return "completed";
+  const due = (task.due_date || "").trim();
+  if (!due) return "upcoming";   // no due date — bucket as upcoming
+  if (due < today) return "overdue";
+  if (due === today) return "today";
+  return "upcoming";
+}
+
+function tasksForPractice(p) {
+  const key = addressKey(p);
+  if (!key) return [];
+  return state.tasks.filter(t => t.account_address_key === key);
+}
+
+function addTask(p, draft) {
+  const key = addressKey(p);
+  if (!key) return null;
+  const text = (draft.text || "").trim();
+  if (!text) return null;
+  const t = {
+    id: newId(),
+    account_address_key: key,
+    text,
+    due_date: (draft.due_date || "").trim(),
+    priority: draft.priority === "urgent" ? "urgent" : "normal",
+    completed: false,
+    created_at: new Date().toISOString(),
+    completed_at: null,
+  };
+  state.tasks.push(t);
+  saveTasks();
+  return t;
+}
+
+function toggleTaskCompleted(taskId) {
+  const t = state.tasks.find(x => x.id === taskId);
+  if (!t) return;
+  t.completed = !t.completed;
+  t.completed_at = t.completed ? new Date().toISOString() : null;
+  saveTasks();
+}
+
+function deleteTask(taskId) {
+  const idx = state.tasks.findIndex(t => t.id === taskId);
+  if (idx >= 0) {
+    state.tasks.splice(idx, 1);
+    saveTasks();
+  }
+}
+
+function bulkCompleteTasks(ids) {
+  const now = new Date().toISOString();
+  for (const t of state.tasks) {
+    if (ids.has(t.id) && !t.completed) {
+      t.completed = true;
+      t.completed_at = now;
+    }
+  }
+  saveTasks();
+}
+
+function fmtDueLabel(due_date) {
+  if (!due_date) return "";
+  const today = todayISODate();
+  if (due_date === today) return "Today";
+  // Parse YYYY-MM-DD → relative day delta (in local time)
+  const [yy, mm, dd] = due_date.split("-").map(Number);
+  const target = new Date(yy, mm - 1, dd);
+  const t = new Date();
+  const todayDate = new Date(t.getFullYear(), t.getMonth(), t.getDate());
+  const days = Math.round((target - todayDate) / 86400000);
+  if (days === 1) return "Tomorrow";
+  if (days === -1) return "Yesterday";
+  if (days >= 2 && days <= 7) return MONTH_SHORT[mm - 1] + " " + dd;
+  if (days >= -7 && days <= -2) return Math.abs(days) + " days ago";
+  return MONTH_SHORT[mm - 1] + " " + dd;
+}
+
+/* ─── Anthropic API (direct browser call with stored key) ─── */
+function getAnthropicKey({ promptIfMissing = true } = {}) {
+  let key = "";
+  try { key = (localStorage.getItem(ANTHROPIC_KEY_STORAGE) || "").trim(); } catch (_e) {}
+  if (key || !promptIfMissing) return key || null;
+  const entered = window.prompt(
+    "Paste your Anthropic API key for AI cleanup of voice notes.\n\n" +
+    "Stored only on this device (in localStorage). Cancel to skip cleanup — " +
+    "the raw transcript will be saved with a needs-cleanup flag instead."
+  );
+  if (entered && entered.trim()) {
+    try { localStorage.setItem(ANTHROPIC_KEY_STORAGE, entered.trim()); } catch (_e) {}
+    return entered.trim();
+  }
+  return null;
+}
+
+async function cleanupTranscript(rawText) {
+  const key = getAnthropicKey({ promptIfMissing: true });
+  if (!key) throw new Error("No API key — saving raw transcript instead.");
+  const resp = await fetch("https://api.anthropic.com/v1/messages", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "x-api-key": key,
+      "anthropic-version": "2023-06-01",
+      "anthropic-dangerous-direct-browser-access": "true",
+    },
+    body: JSON.stringify({
+      model: ANTHROPIC_MODEL,
+      max_tokens: 256,
+      system: ANTHROPIC_CLEANUP_SYSTEM,
+      messages: [{ role: "user", content: rawText }],
+    }),
+  });
+  if (!resp.ok) {
+    let detail = "";
+    try { detail = (await resp.json())?.error?.message || ""; } catch (_e) {}
+    // Bad keys shouldn't keep haunting future sessions — clear so the
+    // next attempt re-prompts.
+    if (resp.status === 401 || resp.status === 403) {
+      try { localStorage.removeItem(ANTHROPIC_KEY_STORAGE); } catch (_e) {}
+    }
+    throw new Error(`API ${resp.status}${detail ? `: ${detail}` : ""}`);
+  }
+  const data = await resp.json();
+  const cleaned = (data.content || []).map(b => b.text || "").join("").trim();
+  if (!cleaned) throw new Error("Empty response from API");
+  return cleaned;
+}
+
+/* ─── Birthday helpers ─── */
+const BIRTHDAY_HORIZON_DAYS = 14;
+const MONTH_SHORT = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+
+function parseBirthday(iso) {
+  // ISO `YYYY-MM-DD`. Accept `MM-DD` too for partial dates.
+  if (!iso) return null;
+  const m = /^(?:(\d{4})-)?(\d{2})-(\d{2})$/.exec(iso.trim());
+  if (!m) return null;
+  const month = +m[2], day = +m[3];
+  if (month < 1 || month > 12 || day < 1 || day > 31) return null;
+  return { month, day };
+}
+
+function formatBirthdayShort(iso) {
+  const b = parseBirthday(iso);
+  if (!b) return "";
+  return MONTH_SHORT[b.month - 1] + " " + b.day;
+}
+
+function daysUntilBirthday(iso, now = new Date()) {
+  const b = parseBirthday(iso);
+  if (!b) return null;
+  // Strip time so today's birthday returns 0 (not -1).
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  let next = new Date(today.getFullYear(), b.month - 1, b.day);
+  if (next < today) next = new Date(today.getFullYear() + 1, b.month - 1, b.day);
+  return Math.round((next - today) / 86400000);
+}
+
+function newId() {
+  // Crypto.randomUUID is available in iPad Safari 15.4+. Fallback included.
+  if (crypto && crypto.randomUUID) return crypto.randomUUID();
+  return "c_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 10);
+}
+
+function addressKey(p) {
+  if (!p) return "";
+  const parts = [
+    (p.address_line1 || "").toUpperCase().trim(),
+    (p.city || "").toUpperCase().trim(),
+    (p.state || "").toUpperCase().trim(),
+  ];
+  return parts.join("|");
+}
+
+function contactsForPractice(p) {
+  const key = addressKey(p);
+  if (!key) return [];
+  return state.contacts.filter(c => c.address_key === key);
+}
+
+function contactCountByAddressKey() {
+  const map = new Map();
+  for (const c of state.contacts) {
+    map.set(c.address_key, (map.get(c.address_key) || 0) + 1);
+  }
+  return map;
+}
+
+function firstPracticeForAddressKey(key) {
+  return PRACTICES.find(p => addressKey(p) === key);
+}
+
+/* ─── Business-card OCR ─── */
+function loadTesseract() {
+  if (window.Tesseract) return Promise.resolve(window.Tesseract);
+  return new Promise((resolve, reject) => {
+    const s = document.createElement("script");
+    s.src = "https://cdn.jsdelivr.net/npm/tesseract.js@5";
+    s.async = true;
+    s.onload = () => window.Tesseract ? resolve(window.Tesseract) : reject(new Error("Tesseract failed to expose global"));
+    s.onerror = () => reject(new Error("Tesseract failed to load"));
+    document.head.appendChild(s);
+  });
+}
+
+function parseBusinessCard(text) {
+  const raw = (text || "").replace(/\r/g, "");
+  const lines = raw.split("\n").map(l => l.trim()).filter(Boolean);
+
+  const phoneRe = /(?:\+?1[\s.-]?)?\(?\d{3}\)?[\s.-]?\d{3}[\s.-]?\d{4}/;
+  const emailRe = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/;
+
+  let phone = "";
+  let email = "";
+  for (const line of lines) {
+    if (!phone) {
+      const m = line.match(phoneRe);
+      if (m) phone = m[0].replace(/\s+/g, " ").trim();
+    }
+    if (!email) {
+      const m = line.match(emailRe);
+      if (m) email = m[0];
+    }
+  }
+
+  // Name heuristic: pick the most-likely name line.
+  //  - 2 to 5 whitespace-separated tokens
+  //  - only letters / spaces / comma / period / apostrophe / hyphen
+  //    (rejects OCR noise like "noisy line ###" or "—————")
+  //  - not the email line, no digits
+  //  - not long ALL-CAPS (likely "BUSINESS CARD" header)
+  // Tiebreak: comma-bearing lines first (often "Name, RN" / "Dr. Foo, MD"),
+  // then earlier in the document.
+  const NAME_LINE = /^[A-Za-z][A-Za-z .,'\-]*$/;
+  let name = "";
+  const candidates = [];
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    if (/\d/.test(line)) continue;
+    if (/@/.test(line)) continue;
+    if (!NAME_LINE.test(line)) continue;
+    const tokens = line.split(/\s+/).filter(Boolean);
+    if (tokens.length < 2 || tokens.length > 5) continue;
+    if (line === line.toUpperCase() && line.length > 24) continue;
+    candidates.push({ line, idx: i });
+  }
+  if (candidates.length) {
+    candidates.sort((a, b) => {
+      const ca = a.line.includes(",") ? 0 : 1;
+      const cb = b.line.includes(",") ? 0 : 1;
+      if (ca !== cb) return ca - cb;
+      return a.idx - b.idx;
+    });
+    name = candidates[0].line;
+  }
+
+  return { name, phone, email };
+}
+
+/* ───────────────────────── Util ─────────────────────────────────── */
+const $ = (sel, root = document) => root.querySelector(sel);
+const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+const norm = (s) => (s || "").toString().toLowerCase();
+// "Unknown" is a display state — once a rep customizes the name, the row
+// loses the muted/italic styling even if the embedded name still starts
+// with "UNKNOWN". `displayName(p)` falls back to `p.name`, so this works
+// even if displayName is called before the customNames table is populated.
+const isUnknown = (p) => /^unknown\s/i.test((displayName(p) || "").trim());
+
+function escapeHtml(s) {
+  return (s || "").toString()
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function fmtAddress(p) {
+  const parts = [p.address_line1, p.city && p.state ? p.city + ", " + p.state : (p.city || p.state)].filter(Boolean);
+  if (p.zip) parts.push(p.zip);
+  return parts.join(" · ");
+}
+
+function mapsHref(p) {
+  const q = [p.address_line1, p.city, p.state, p.zip].filter(Boolean).join(", ");
+  return "https://www.google.com/maps/dir/?api=1&destination=" + encodeURIComponent(q);
+}
+
+/* ───────────────────────── Briefing render ──────────────────────── */
+function trendDir(delta) {
+  if (delta > 0) return "up";
+  if (delta < 0) return "down";
+  return "flat";
+}
+
+function renderBriefing() {
+  // ── Territory totals (computed from SF CSV in build, no double-count) ──
+  if (TERRITORY_TOTALS) {
+    const t = TERRITORY_TOTALS;
+    $("#territoryAside").textContent = `${t.total_providers_tracked} tracked providers`;
+    $("#territoryStats").innerHTML = [
+      ["Q1 2026 volume", t.q1_2026.toLocaleString()],
+      ["QoQ change", `<span class="trend" data-dir="${trendDir(t.qoq_change)}">${(t.qoq_change > 0 ? "+" : "") + t.qoq_change}</span>`, true],
+      ["Active orderers", t.active_orderers.toLocaleString()],
+      ["Q4 2025 volume", t.q4_2025.toLocaleString()],
+    ].map(([label, num, isHtml]) =>
+      `<div class="stat"><div class="stat-num">${isHtml ? num : num}</div><div class="stat-label">${escapeHtml(label)}</div></div>`
+    ).join("");
+    $("#territorySection").style.display = "";
+  } else {
+    $("#territorySection").style.display = "none";
+  }
+
+  // ── Static territory snapshot (account counts) ──
+  const total = PRACTICES.length;
+  const tierA = PRACTICES.filter(p => p.tier === "A").length;
+  const totalProviders = PRACTICES.reduce((sum, p) => sum + (p.physician_count || 0), 0);
+  const clusters = new Set(PRACTICES.map(p => p.cluster).filter(Boolean));
+  const named = PRACTICES.filter(p => !isUnknown(p)).length;
+
+  $("#snapshotAside").textContent = "Built " + (DATA_VINTAGE || "—");
+  $("#statGrid").innerHTML = [
+    ["Named accounts", named.toLocaleString()],
+    ["Tier A", tierA.toLocaleString()],
+    ["Total providers", totalProviders.toLocaleString()],
+    ["Clusters", clusters.size.toLocaleString()],
+  ].map(([label, num]) =>
+    `<div class="stat"><div class="stat-num">${num}</div><div class="stat-label">${escapeHtml(label)}</div></div>`
+  ).join("");
+
+  // ── Volume engines: Top 15 by Q1 2026 SF volume desc ──
+  // Dedupe by (name, city) so multiple NPPES rollups at the same labeled
+  // flagship don't take adjacent slots. Tiebreak by Q4 2025 desc, then name.
+  const engineSeen = new Map();
+  for (const p of PRACTICES) {
+    if ((p.q1_2026_volume || 0) <= 0) continue;
+    const key = (displayName(p) || "") + "|" + (p.city || "");
+    const prior = engineSeen.get(key);
+    if (!prior || (p.q1_2026_volume || 0) > (prior.q1_2026_volume || 0)) {
+      engineSeen.set(key, p);
+    }
+  }
+  const engines = Array.from(engineSeen.values())
+    .sort((a, b) =>
+      (b.q1_2026_volume || 0) - (a.q1_2026_volume || 0) ||
+      (b.q4_2025_volume || 0) - (a.q4_2025_volume || 0) ||
+      displayName(a).localeCompare(displayName(b))
+    )
+    .slice(0, 15);
+
+  $("#engineList").innerHTML = engines.length
+    ? engines.map((p, i) => `
+        <button class="engine-row" data-pid="${escapeHtml(p.practice_id)}">
+          <span class="engine-rank">${i + 1}</span>
+          <div class="engine-main">
+            <div class="engine-name" data-unknown="${isUnknown(p)}">${escapeHtml(displayName(p))}</div>
+            <div class="engine-meta">
+              ${escapeHtml(p.city || "")} · ${escapeHtml(CLUSTER_NAMES[p.cluster] || p.cluster || "")}
+              · <span class="trend" data-dir="${trendDir(p.qoq_change)}">${(p.qoq_change > 0 ? "+" : "") + (p.qoq_change || 0)} QoQ</span>
+            </div>
+          </div>
+          <span class="engine-count">${p.q1_2026_volume} <span style="color:var(--text-dim);font-weight:500;">Q1</span></span>
+        </button>
+      `).join("")
+    : `<div class="empty-state"><strong>No volume yet.</strong>${TERRITORY_TOTALS ? "No matched providers ordered this quarter." : "Add data/sf_providers.csv and rebuild."}</div>`;
+
+  // ── Needs attention: QoQ down AND Q4 ≥ 3 ──
+  // Dedupe so a multi-rollup practice only appears once.
+  const attentionSeen = new Map();
+  for (const p of PRACTICES) {
+    if ((p.qoq_change || 0) >= 0) continue;
+    if ((p.q4_2025_volume || 0) < 3) continue;
+    const key = (displayName(p) || "") + "|" + (p.city || "");
+    const prior = attentionSeen.get(key);
+    if (!prior || (p.q4_2025_volume || 0) > (prior.q4_2025_volume || 0)) {
+      attentionSeen.set(key, p);
+    }
+  }
+  const attentionList = Array.from(attentionSeen.values())
+    .sort((a, b) => (a.qoq_change || 0) - (b.qoq_change || 0));
+
+  if (attentionList.length) {
+    $("#needsAttentionSection").style.display = "";
+    $("#needsAttentionList").innerHTML = attentionList.map(p => `
+      <button class="compact-row" data-pid="${escapeHtml(p.practice_id)}">
+        <div>
+          <div class="compact-name" data-unknown="${isUnknown(p)}">${escapeHtml(displayName(p))}</div>
+          <div class="compact-meta">${escapeHtml(p.city || "")} · Q4 ${p.q4_2025_volume} → Q1 ${p.q1_2026_volume}</div>
+        </div>
+        <span class="trend" data-dir="${trendDir(p.qoq_change)}">${p.qoq_change}</span>
+        <span class="status-pill" data-status="${escapeHtml(p.account_status)}">${escapeHtml(STATUS_LABELS[p.account_status] || p.account_status)}</span>
+      </button>
+    `).join("");
+  } else {
+    $("#needsAttentionSection").style.display = "none";
+  }
+
+  // ── Drop-offs: status=dropped, sorted by prior_4q_volume desc ──
+  const dropSeen = new Map();
+  for (const p of PRACTICES) {
+    if (p.account_status !== "dropped") continue;
+    const key = (displayName(p) || "") + "|" + (p.city || "");
+    const prior = dropSeen.get(key);
+    if (!prior || (p.prior_4q_volume || 0) > (prior.prior_4q_volume || 0)) {
+      dropSeen.set(key, p);
+    }
+  }
+  const drops = Array.from(dropSeen.values())
+    .sort((a, b) => (b.prior_4q_volume || 0) - (a.prior_4q_volume || 0));
+
+  if (drops.length) {
+    $("#dropOffsSection").style.display = "";
+    $("#dropOffsList").innerHTML = drops.map(p => `
+      <button class="compact-row" data-pid="${escapeHtml(p.practice_id)}">
+        <div>
+          <div class="compact-name" data-unknown="${isUnknown(p)}">${escapeHtml(displayName(p))}</div>
+          <div class="compact-meta">${escapeHtml(p.city || "")} · ${p.prior_4q_volume} tests in prior 4 quarters</div>
+        </div>
+        <span class="compact-num">${p.prior_4q_volume}</span>
+        <span class="status-pill" data-status="dropped">${escapeHtml(STATUS_LABELS.dropped)}</span>
+      </button>
+    `).join("");
+  } else {
+    $("#dropOffsSection").style.display = "none";
+  }
+
+  // ── Tasks due — open tasks across all accounts, sorted by due date ──
+  renderTasksDue();
+
+  // ── Competitive intel ──
+  $("#intelGrid").innerHTML = INTEL_DISPLAY_ORDER.map(sys => {
+    const intel = INTEL[sys];
+    return `
+      <article class="intel-card">
+        <header class="intel-head">
+          <span class="intel-system">${escapeHtml(sys)}</span>
+          <span class="intel-tone" data-tone="${intel.tone}">${intel.tone === "priority" ? "KOL Priority" : intel.tone}</span>
+        </header>
+        <p class="intel-line">${escapeHtml(intel.line)}</p>
+      </article>
+    `;
+  }).join("");
+}
+
+/* ───────────────────────── Accounts render ──────────────────────── */
+function buildChips() {
+  const tiers = ["A", "B", "C"];
+  $("#tierChips").insertAdjacentHTML("beforeend",
+    tiers.map(t =>
+      `<button class="chip" role="button" aria-pressed="false" data-tier="${t}">${t}</button>`
+    ).join("")
+  );
+
+  $("#clusterChips").insertAdjacentHTML("beforeend",
+    CLUSTER_ORDER.map(c =>
+      `<button class="chip" role="button" aria-pressed="false" data-cluster="${c}">${escapeHtml(CLUSTER_NAMES[c])}</button>`
+    ).join("")
+  );
+
+  $$("#tierChips .chip").forEach(el => el.addEventListener("click", () => {
+    const t = el.dataset.tier;
+    if (state.tierFilter.has(t)) state.tierFilter.delete(t); else state.tierFilter.add(t);
+    el.setAttribute("aria-pressed", state.tierFilter.has(t) ? "true" : "false");
+    renderAccounts();
+  }));
+
+  $$("#clusterChips .chip").forEach(el => el.addEventListener("click", () => {
+    const c = el.dataset.cluster;
+    if (state.clusterFilter.has(c)) state.clusterFilter.delete(c); else state.clusterFilter.add(c);
+    el.setAttribute("aria-pressed", state.clusterFilter.has(c) ? "true" : "false");
+    renderAccounts();
+  }));
+
+  $("#statusChips").insertAdjacentHTML("beforeend",
+    STATUS_FILTER_ORDER.map(s =>
+      `<button class="chip" role="button" aria-pressed="false" data-status="${s}">${escapeHtml(STATUS_LABELS[s])}</button>`
+    ).join("")
+  );
+
+  $$("#statusChips .chip").forEach(el => el.addEventListener("click", () => {
+    const s = el.dataset.status;
+    if (state.statusFilter.has(s)) state.statusFilter.delete(s); else state.statusFilter.add(s);
+    el.setAttribute("aria-pressed", state.statusFilter.has(s) ? "true" : "false");
+    renderAccounts();
+  }));
+}
+
+function searchableText(p) {
+  return [
+    displayName(p),
+    p.name,           // keep the embedded name searchable too — the rep
+                      // may search for what the system shipped with even
+                      // after they've customized the visible label.
+    p.city,
+    p.state,
+    p.address_line1,
+    p.cross_cutting_system,
+    ...(p.urologist_names || []),
+    ...(p.rad_onc_names || []),
+  ].filter(Boolean).join(" ").toLowerCase();
+}
+
+function applyFilters() {
+  const q = state.query.trim().toLowerCase();
+  return PRACTICES.filter(p => {
+    if (state.tierFilter.size && !state.tierFilter.has(p.tier)) return false;
+    if (state.clusterFilter.size && !state.clusterFilter.has(p.cluster)) return false;
+    if (state.statusFilter.size && !state.statusFilter.has(p.account_status)) return false;
+    if (q && !searchableText(p).includes(q)) return false;
+    return true;
+  });
+}
+
+function renderAccounts() {
+  const filtered = applyFilters();
+
+  // Sort: Q1 2026 volume desc (primary) so live volume floats to the top.
+  // Tiebreakers: tier rank, then physician count, then named-before-unknown,
+  // then name. This keeps Tier A no-data accounts visible above C-tier
+  // never-orderers when the volume column is all zeros.
+  const tierRank = { A: 0, B: 1, C: 2, D: 3 };
+  filtered.sort((a, b) => {
+    const va = a.q1_2026_volume || 0;
+    const vb = b.q1_2026_volume || 0;
+    if (va !== vb) return vb - va;
+    const ta = tierRank[a.tier] ?? 4;
+    const tb = tierRank[b.tier] ?? 4;
+    if (ta !== tb) return ta - tb;
+    const pa = a.physician_count || 0;
+    const pb = b.physician_count || 0;
+    if (pa !== pb) return pb - pa;
+    const ua = isUnknown(a) ? 1 : 0;
+    const ub = isUnknown(b) ? 1 : 0;
+    if (ua !== ub) return ua - ub;
+    return displayName(a).localeCompare(displayName(b));
+  });
+
+  $("#resultsCount").textContent = filtered.length.toLocaleString();
+
+  const hasFilters = state.query || state.tierFilter.size || state.clusterFilter.size || state.statusFilter.size;
+  $("#clearFilters").style.display = hasFilters ? "inline-flex" : "none";
+
+  if (!filtered.length) {
+    $("#accountResults").innerHTML = `
+      <div class="empty-state"><strong>No accounts match.</strong>Adjust filters or clear search.</div>
+    `;
+    return;
+  }
+
+  // Cap rendered list for performance — display first 200
+  const cap = 200;
+  const slice = filtered.slice(0, cap);
+  const overflow = filtered.length - slice.length;
+  const counts = contactCountByAddressKey();
+
+  $("#accountResults").innerHTML = `
+    <div class="account-list">
+      ${slice.map(p => {
+        const sub = [
+          p.city || "",
+          CLUSTER_NAMES[p.cluster] || p.cluster || "",
+          (p.physician_count || 0) + " providers",
+        ];
+        // Surface Q1 volume in the sub-line whenever the account has any
+        // SF signal — easier to scan than reading the right-side pills.
+        if ((p.q1_2026_volume || 0) > 0) {
+          const dirAttr = trendDir(p.qoq_change || 0);
+          const sign = (p.qoq_change || 0) > 0 ? "+" : "";
+          sub.push(`${p.q1_2026_volume} Q1 <span class="trend" data-dir="${dirAttr}">${sign}${p.qoq_change || 0}</span>`);
+        }
+        const subHtml = sub.map((s, i) =>
+          `${i ? '<span class="dot"></span>' : ''}<span>${s}</span>`
+        ).join("");
+        const cn = counts.get(addressKey(p)) || 0;
+        const status = p.account_status;
+        const showStatusPill = status && status !== "no_data";
+        const restricted = isAccessRestricted(p);
+        return `
+          <button class="account-row" data-pid="${escapeHtml(p.practice_id)}">
+            <div class="account-main">
+              <div class="account-name" data-unknown="${isUnknown(p)}">${escapeHtml(displayName(p))}</div>
+              <div class="account-sub">${subHtml}</div>
+            </div>
+            <div class="account-side">
+              ${restricted ? `<span class="restrict-badge" title="Access restricted">No reps</span>` : ""}
+              ${cn > 0 ? `<span class="contacts-badge" title="${cn} staff contact${cn === 1 ? '' : 's'}">${cn}</span>` : ""}
+              ${showStatusPill ? `<span class="status-pill" data-status="${escapeHtml(status)}">${escapeHtml(STATUS_LABELS[status] || status)}</span>` : ""}
+              <span class="tier-pill" data-tier="${escapeHtml(p.tier || '—')}">${escapeHtml(p.tier || '—')}</span>
+            </div>
+          </button>
+        `;
+      }).join("")}
+    </div>
+    ${overflow > 0 ? `<div class="results-meta" style="margin-top:12px;justify-content:center;">+${overflow.toLocaleString()} more — refine search to narrow</div>` : ""}
+  `;
+}
+
+/* ───────────────────────── Tasks render ─────────────────────────── */
+function renderTasksDue() {
+  const today = todayISODate();
+  const open = state.tasks.filter(t => !t.completed);
+  if (!open.length) {
+    $("#tasksDueSection").style.display = "none";
+    return;
+  }
+
+  // Sort: overdue first, then today, then upcoming by date.
+  const orderRank = { overdue: 0, today: 1, upcoming: 2 };
+  open.sort((a, b) => {
+    const ra = orderRank[dueClassification(a, today)] ?? 3;
+    const rb = orderRank[dueClassification(b, today)] ?? 3;
+    if (ra !== rb) return ra - rb;
+    if (a.due_date && b.due_date) return a.due_date.localeCompare(b.due_date);
+    if (a.due_date) return -1;
+    if (b.due_date) return 1;
+    return 0;
+  });
+
+  const overdue = open.filter(t => dueClassification(t, today) === "overdue").length;
+  const todayCount = open.filter(t => dueClassification(t, today) === "today").length;
+  const aside = [
+    overdue ? `${overdue} overdue` : null,
+    todayCount ? `${todayCount} today` : null,
+  ].filter(Boolean).join(" · ");
+  $("#tasksDueAside").textContent = aside || `${open.length} open`;
+
+  const cap = 10;
+  const slice = open.slice(0, cap);
+  const overflow = open.length - slice.length;
+
+  $("#tasksDueSection").style.display = "";
+  $("#tasksDueContent").innerHTML = `
+    <div class="task-list tasks-due-list">
+      ${slice.map(t => {
+        const owner = PRACTICES.find(p => addressKey(p) === t.account_address_key);
+        const display = owner ? displayName(owner) : "(unknown account)";
+        const cls = dueClassification(t, today);
+        const dueLabel = t.due_date ? fmtDueLabel(t.due_date) : "";
+        return `
+          <button class="task-row" data-pid="${owner ? escapeHtml(owner.practice_id) : ""}" data-completed="false" style="border:none;width:100%;text-align:left;font:inherit;color:inherit;cursor:${owner ? 'pointer' : 'default'};-webkit-appearance:none;appearance:none;">
+            <span></span>
+            <div>
+              <div class="task-text">${escapeHtml(t.text)}</div>
+              <div class="task-meta">
+                ${dueLabel ? `<span class="task-due" data-when="${cls}">${cls === "overdue" ? "Overdue · " : ""}${escapeHtml(dueLabel)}</span>` : ""}
+                ${t.priority === "urgent" ? `<span class="task-priority" data-pri="urgent">Urgent</span>` : ""}
+                <span class="task-account-link">${escapeHtml(display)}</span>
+              </div>
+            </div>
+            <span></span>
+          </button>
+        `;
+      }).join("")}
+    </div>
+    ${overflow > 0 ? `<button class="tasks-due-show-all" data-action="goto-tasks-tab">Show all ${open.length} →</button>` : ""}
+  `;
+}
+
+function buildTaskFilterChips() {
+  $("#taskFilterChips").insertAdjacentHTML("beforeend",
+    TASK_FILTERS.map(f =>
+      `<button class="chip" role="button" aria-pressed="${state.tasksFilter === f}" data-task-filter="${f}">${escapeHtml(TASK_FILTER_LABELS[f])}</button>`
+    ).join("")
+  );
+
+  $$("#taskFilterChips .chip").forEach(el => el.addEventListener("click", () => {
+    state.tasksFilter = el.dataset.taskFilter;
+    state.tasksSelected.clear();
+    $$("#taskFilterChips .chip").forEach(c =>
+      c.setAttribute("aria-pressed", c.dataset.taskFilter === state.tasksFilter ? "true" : "false")
+    );
+    renderTasksTab();
+  }));
+}
+
+function renderTasksTab() {
+  const today = todayISODate();
+  const q = (state.tasksQuery || "").trim().toLowerCase();
+
+  // Address-key → practice for lookups
+  const lookup = new Map();
+  for (const p of PRACTICES) {
+    const key = addressKey(p);
+    if (!lookup.has(key)) lookup.set(key, p);
+  }
+
+  const enriched = state.tasks.map(t => {
+    const p = lookup.get(t.account_address_key);
+    return { t, practice: p, practiceName: p ? displayName(p) : "(unknown account)" };
+  });
+
+  const matchesFilter = ({ t }) => {
+    const cls = dueClassification(t, today);
+    if (state.tasksFilter === "completed") return t.completed;
+    if (t.completed) return false;
+    if (state.tasksFilter === "all") return true;
+    if (state.tasksFilter === "today") return cls === "today";
+    if (state.tasksFilter === "overdue") return cls === "overdue";
+    if (state.tasksFilter === "upcoming") return cls === "upcoming";
+    return true;
+  };
+
+  const filtered = enriched
+    .filter(matchesFilter)
+    .filter(({ t, practiceName }) => {
+      if (!q) return true;
+      return (t.text + " " + practiceName).toLowerCase().includes(q);
+    });
+
+  // Sort filtered:
+  //   completed → newest completion first
+  //   open → overdue, today, upcoming, then no-due
+  filtered.sort((a, b) => {
+    if (a.t.completed && b.t.completed) {
+      return (b.t.completed_at || "").localeCompare(a.t.completed_at || "");
+    }
+    const orderRank = { overdue: 0, today: 1, upcoming: 2 };
+    const ra = orderRank[dueClassification(a.t, today)] ?? 3;
+    const rb = orderRank[dueClassification(b.t, today)] ?? 3;
+    if (ra !== rb) return ra - rb;
+    if (a.t.due_date && b.t.due_date) return a.t.due_date.localeCompare(b.t.due_date);
+    if (a.t.due_date) return -1;
+    if (b.t.due_date) return 1;
+    return 0;
+  });
+
+  $("#taskResultsCount").textContent = filtered.length.toLocaleString();
+  const total = state.tasks.length;
+  $("#tasksHint").textContent = total === 0 ? "Add tasks from any account detail" : (filtered.length === total ? "" : `${total.toLocaleString()} total`);
+
+  const selectableIds = filtered.filter(({ t }) => !t.completed).map(({ t }) => t.id);
+  const selectedAndVisible = selectableIds.filter(id => state.tasksSelected.has(id));
+  const showBulk = selectedAndVisible.length > 0;
+
+  let html = "";
+  if (showBulk) {
+    html += `
+      <div class="bulk-bar">
+        <span>${selectedAndVisible.length} selected</span>
+        <span>
+          <button data-action="bulk-clear">Clear</button>
+          <button data-action="bulk-complete">Mark done</button>
+        </span>
+      </div>
+    `;
+  }
+
+  if (!filtered.length) {
+    html += total === 0
+      ? `<div class="empty-state"><strong>No tasks yet.</strong>Open any account, tap +&nbsp;Add task — or capture them from a voice note.</div>`
+      : `<div class="empty-state"><strong>No matches.</strong>Adjust filters or clear search.</div>`;
+  } else {
+    html += `
+      <div class="task-list">
+        ${filtered.map(({ t, practice, practiceName }) => {
+          const cls = dueClassification(t, today);
+          const dueLabel = t.due_date ? fmtDueLabel(t.due_date) : "";
+          const checked = state.tasksSelected.has(t.id);
+          // For completed tasks we don't expose bulk-select.
+          const selectorBtn = t.completed
+            ? `<button class="task-check" data-action="toggle-task" data-tid="${escapeHtml(t.id)}" data-checked="true" aria-label="Mark incomplete"></button>`
+            : `<button class="task-check" data-action="select-task" data-tid="${escapeHtml(t.id)}" data-checked="${checked}" aria-label="${checked ? 'Deselect' : 'Select'} task"></button>`;
+          return `
+            <div class="task-row" data-completed="${t.completed}" data-tid="${escapeHtml(t.id)}">
+              ${selectorBtn}
+              <div data-pid="${practice ? escapeHtml(practice.practice_id) : ""}" style="cursor:${practice ? 'pointer' : 'default'};">
+                <div class="task-text">${escapeHtml(t.text)}</div>
+                <div class="task-meta">
+                  ${dueLabel ? `<span class="task-due" data-when="${cls}">${cls === "overdue" ? "Overdue · " : ""}${escapeHtml(dueLabel)}</span>` : ""}
+                  ${t.priority === "urgent" ? `<span class="task-priority" data-pri="urgent">Urgent</span>` : ""}
+                  <span class="task-account-link">${escapeHtml(practiceName)}</span>
+                </div>
+              </div>
+              <div class="task-side">
+                ${!t.completed ? `<button class="task-action-btn" type="button" data-action="toggle-task" data-tid="${escapeHtml(t.id)}" title="Mark done">✓</button>` : ""}
+                <button class="task-action-btn" type="button" data-variant="danger" data-action="delete-task" data-tid="${escapeHtml(t.id)}" aria-label="Delete">✕</button>
+              </div>
+            </div>
+          `;
+        }).join("")}
+      </div>
+    `;
+  }
+  $("#taskResults").innerHTML = html;
+}
+
+/* ─── Task form / interaction handlers ─── */
+function openTaskForm() {
+  state.taskFormOpen = true;
+  state.taskFormDraft = { text: "", due_date: "", priority: "normal" };
+  renderDetail();
+  const el = $("#tf_text");
+  if (el) el.focus({ preventScroll: true });
+}
+
+function cancelTaskForm() {
+  state.taskFormOpen = false;
+  state.taskFormDraft = null;
+  renderDetail();
+}
+
+function captureTaskDraft() {
+  const f = $("#taskForm");
+  if (!f) return;
+  state.taskFormDraft = {
+    text: f.elements.text.value || "",
+    due_date: f.elements.due_date.value || "",
+    priority: f.elements.priority.value || "normal",
+  };
+}
+
+function submitTaskForm(ev) {
+  if (ev) ev.preventDefault();
+  captureTaskDraft();
+  const draft = state.taskFormDraft;
+  if (!draft || !draft.text.trim()) {
+    const el = $("#tf_text");
+    if (el) el.focus();
+    return;
+  }
+  const p = PRACTICES.find(x => x.practice_id === state.detailId);
+  if (!p) return;
+  addTask(p, draft);
+  state.taskFormOpen = false;
+  state.taskFormDraft = null;
+  renderDetail();
+  renderTasksTab();
+  renderTasksDue();
+}
+
+/* ───────────────────────── Contacts tab render ──────────────────── */
+function renderContactsTab() {
+  const total = state.contacts.length;
+  const q = (state.contactsQuery || "").trim().toLowerCase();
+
+  // Build a quick lookup: address_key → first matching practice (used for
+  // the account-name secondary line and for tap-through navigation).
+  const lookup = new Map();
+  for (const p of PRACTICES) {
+    const key = addressKey(p);
+    if (!lookup.has(key)) lookup.set(key, p);
+  }
+
+  const enriched = state.contacts.map(c => {
+    const p = lookup.get(c.address_key);
+    return {
+      c,
+      practice: p,
+      practiceName: p ? displayName(p) : "(account no longer in territory)",
+      practiceCity: p ? (p.city || "") : "",
+    };
+  });
+
+  const filtered = enriched.filter(({ c, practiceName }) => {
+    if (!q) return true;
+    const blob = [c.name, c.role, c.phone, c.email, practiceName].join(" ").toLowerCase();
+    return blob.includes(q);
+  });
+
+  // Sort: by practice name, then contact name
+  filtered.sort((a, b) => {
+    const an = (a.practiceName || "").localeCompare(b.practiceName || "");
+    if (an !== 0) return an;
+    return (a.c.name || "").localeCompare(b.c.name || "");
+  });
+
+  $("#contactsCount").textContent = filtered.length.toLocaleString();
+  $("#contactsHint").textContent = total === 0
+    ? "Add contacts from any account detail"
+    : (filtered.length === total ? "" : `${total.toLocaleString()} total`);
+
+  // Upcoming birthdays — within next 14 days. Built from the FULL contact
+  // list (not the filtered slice) so the panel doesn't disappear while
+  // searching for someone unrelated.
+  const upcoming = enriched
+    .map(item => ({ ...item, days: daysUntilBirthday(item.c.birthday) }))
+    .filter(item => item.days !== null && item.days <= BIRTHDAY_HORIZON_DAYS)
+    .sort((a, b) => a.days - b.days);
+
+  const birthdayPanelHtml = upcoming.length ? `
+    <div class="birthday-panel">
+      <div class="birthday-panel-title">🎂 Upcoming birthdays · next ${BIRTHDAY_HORIZON_DAYS} days</div>
+      ${upcoming.map(({ c, practice, practiceName, days }) => `
+        <button class="birthday-row" data-pid="${practice ? escapeHtml(practice.practice_id) : ""}" ${practice ? "" : "disabled"} style="border:none;background:transparent;cursor:${practice ? "pointer" : "default"};text-align:left;font:inherit;color:inherit;width:100%;-webkit-appearance:none;appearance:none;">
+          <span class="when">${days === 0 ? "Today" : (days === 1 ? "Tomorrow" : `${days} days`)}</span>
+          <span class="who">${escapeHtml(c.name)} · <span class="where">${escapeHtml(practiceName)}</span></span>
+          <span class="where">${escapeHtml(formatBirthdayShort(c.birthday))}</span>
+        </button>
+      `).join("")}
+    </div>
+  ` : "";
+
+  if (filtered.length === 0) {
+    $("#contactsResults").innerHTML = birthdayPanelHtml + (total === 0
+      ? `<div class="empty-state"><strong>No staff contacts yet.</strong>Open any account, tap +&nbsp;Add contact or 📷&nbsp;Scan card.</div>`
+      : `<div class="empty-state"><strong>No matches.</strong>Try a different search term.</div>`);
+    return;
+  }
+
+  $("#contactsResults").innerHTML = birthdayPanelHtml + `
+    <div class="account-list">
+      ${filtered.map(({ c, practice, practiceName, practiceCity }) => `
+        <button class="contact-row" data-pid="${practice ? escapeHtml(practice.practice_id) : ""}" ${practice ? "" : "disabled"}>
+          <div>
+            <div class="contact-row-name">${escapeHtml(c.name)}</div>
+            <div class="contact-row-sub">
+              <span class="role-badge">${escapeHtml(c.role)}</span>
+              <span>${escapeHtml(practiceName)}</span>
+              ${practiceCity ? `<span class="dot"></span><span>${escapeHtml(practiceCity)}</span>` : ""}
+              ${c.birthday ? `<span class="dot"></span><span>🎂 ${escapeHtml(formatBirthdayShort(c.birthday))}</span>` : ""}
+            </div>
+          </div>
+          <div class="contact-row-side">
+            ${c.phone ? `<span>${escapeHtml(c.phone)}</span>` : ""}
+          </div>
+        </button>
+      `).join("")}
+    </div>
+  `;
+}
+
+/* ───────────────────────── Detail render ────────────────────────── */
+function renderAccessSection(p) {
+  const cur = accessForPractice(p) || { relationship: "", access_policy: "", preferred_contact: "", notes: "", updated_at: "" };
+
+  const opts = (pairs, selected) => pairs.map(([v, label]) =>
+    `<option value="${escapeHtml(v)}"${v === (selected || "") ? " selected" : ""}>${escapeHtml(label)}</option>`
+  ).join("");
+
+  const updatedNote = cur.updated_at
+    ? `Saved ${new Date(cur.updated_at).toLocaleString(undefined, {dateStyle:"medium", timeStyle:"short"})}`
+    : "Not yet set";
+
+  return `
+    <section class="detail-block" id="accessBlock">
+      <h3>Access & relationship</h3>
+      <div class="access-grid">
+        <label class="access-cell">
+          <span class="access-label">Relationship</span>
+          <select data-access-field="relationship">${opts(RELATIONSHIP_OPTIONS, cur.relationship)}</select>
+        </label>
+        <label class="access-cell">
+          <span class="access-label">Access policy</span>
+          <select data-access-field="access_policy">${opts(ACCESS_POLICY_OPTIONS, cur.access_policy)}</select>
+        </label>
+        <label class="access-cell">
+          <span class="access-label">Preferred contact</span>
+          <select data-access-field="preferred_contact">${opts(PREFERRED_CONTACT_OPTIONS, cur.preferred_contact)}</select>
+        </label>
+      </div>
+      <div class="access-notes-row">
+        <label for="accessNotes">Access notes</label>
+        <textarea id="accessNotes" data-access-field="notes" placeholder="Front-desk routing, who to ask for, parking, sign-in quirks…">${escapeHtml(cur.notes || "")}</textarea>
+      </div>
+      <div class="access-saved-stamp">${escapeHtml(updatedNote)}</div>
+    </section>
+  `;
+}
+
+function updateAccessField(p, field, value) {
+  const key = addressKey(p);
+  if (!key) return;
+  const prior = state.access[key] || {
+    relationship: "", access_policy: "", preferred_contact: "", notes: "", updated_at: ""
+  };
+  const next = { ...prior, [field]: value, updated_at: new Date().toISOString() };
+  state.access[key] = next;
+  saveAccess();
+  // Refresh the small "Saved …" stamp without re-rendering the whole detail
+  // (would steal focus from the textarea on every keystroke).
+  const stamp = $(".access-saved-stamp");
+  if (stamp) stamp.textContent = "Saved " + new Date(next.updated_at).toLocaleString(undefined, {dateStyle:"medium", timeStyle:"short"});
+  // Account list rows may now show / drop a restriction badge.
+  renderAccounts();
+}
+
+function renderTasksSection(p) {
+  const all = tasksForPractice(p);
+  const open = all.filter(t => !t.completed);
+  const done = all.filter(t => t.completed);
+  // Open tasks sorted: overdue first, then today, then upcoming, then no due date.
+  const today = todayISODate();
+  const orderRank = { overdue: 0, today: 1, upcoming: 2 };
+  open.sort((a, b) => {
+    const ra = orderRank[dueClassification(a, today)] ?? 3;
+    const rb = orderRank[dueClassification(b, today)] ?? 3;
+    if (ra !== rb) return ra - rb;
+    if (a.due_date && b.due_date) return a.due_date.localeCompare(b.due_date);
+    if (a.due_date) return -1;
+    if (b.due_date) return 1;
+    if (a.priority !== b.priority) return a.priority === "urgent" ? -1 : 1;
+    return (a.created_at || "").localeCompare(b.created_at || "");
+  });
+
+  let body = "";
+  if (state.taskFormOpen) {
+    const draft = state.taskFormDraft || { text: "", due_date: "", priority: "normal" };
+    const priOpts = TASK_PRIORITY_OPTIONS.map(([v, l]) =>
+      `<option value="${v}"${draft.priority === v ? " selected" : ""}>${escapeHtml(l)}</option>`
+    ).join("");
+    body += `
+      <form class="contact-form" id="taskForm" autocomplete="off" novalidate>
+        <div class="form-row">
+          <label class="form-label" for="tf_text">Task</label>
+          <input class="form-input" id="tf_text" name="text" type="text" autocapitalize="sentences" value="${escapeHtml(draft.text)}" required>
+        </div>
+        <div class="form-row" data-cols="2">
+          <div class="form-row">
+            <label class="form-label" for="tf_due">Due date <span style="color:var(--text-dim);font-weight:500;text-transform:none;letter-spacing:normal;">(optional)</span></label>
+            <input class="form-input" id="tf_due" name="due_date" type="date" value="${escapeHtml(draft.due_date)}">
+          </div>
+          <div class="form-row">
+            <label class="form-label" for="tf_priority">Priority</label>
+            <select class="form-select" id="tf_priority" name="priority">${priOpts}</select>
+          </div>
+        </div>
+        <div class="form-actions">
+          <button type="button" class="form-action" data-variant="ghost" data-action="cancel-task-form">Cancel</button>
+          <button type="submit" class="form-action" data-variant="primary">Add task</button>
+        </div>
+      </form>
+    `;
+  } else {
+    body += `
+      <div class="staff-actions" style="margin-bottom:12px;">
+        <button class="staff-action" type="button" data-action="open-task-form">+ Add task</button>
+      </div>
+    `;
+    if (!open.length && !done.length) {
+      body += `<div class="empty-state"><strong>No tasks yet.</strong>Track follow-ups, call-backs, and asks here. Voice notes can also generate tasks.</div>`;
+    } else {
+      if (open.length) {
+        body += `<div class="task-list">${open.map(t => renderTaskRow(t, { showAccount: false })).join("")}</div>`;
+      } else {
+        body += `<div class="empty-state"><strong>All caught up.</strong>No open tasks for this account.</div>`;
+      }
+      if (done.length) {
+        if (state.showCompletedInDetail) {
+          body += `<div class="task-list" style="margin-top:10px;opacity:0.7;">${done.map(t => renderTaskRow(t, { showAccount: false })).join("")}</div>`;
+          body += `<button class="completed-toggle" data-action="hide-completed-detail">Hide completed (${done.length})</button>`;
+        } else {
+          body += `<button class="completed-toggle" data-action="show-completed-detail">Show completed (${done.length})</button>`;
+        }
+      }
+    }
+  }
+
+  return `
+    <section class="detail-block" id="tasksBlock">
+      <h3>Tasks ${open.length ? `<span style="color:var(--text-dim);font-weight:600;">· ${open.length} open</span>` : ""}</h3>
+      ${body}
+    </section>
+  `;
+}
+
+function renderTaskRow(t, { showAccount }) {
+  const cls = dueClassification(t);
+  const dueLabel = t.due_date ? fmtDueLabel(t.due_date) : "";
+  let accountLink = "";
+  if (showAccount) {
+    const owner = PRACTICES.find(p => addressKey(p) === t.account_address_key);
+    const display = owner ? displayName(owner) : "(unknown account)";
+    accountLink = `<span class="task-account-link">${escapeHtml(display)}</span>`;
+  }
+  return `
+    <div class="task-row" data-completed="${t.completed}" data-tid="${escapeHtml(t.id)}">
+      <button class="task-check" type="button" data-action="toggle-task" data-tid="${escapeHtml(t.id)}" data-checked="${t.completed}" aria-label="${t.completed ? 'Mark incomplete' : 'Mark complete'}"></button>
+      <div>
+        <div class="task-text">${escapeHtml(t.text)}</div>
+        <div class="task-meta">
+          ${dueLabel ? `<span class="task-due" data-when="${cls}">${cls === "overdue" ? "Overdue · " : ""}${escapeHtml(dueLabel)}</span>` : ""}
+          ${t.priority === "urgent" ? `<span class="task-priority" data-pri="urgent">Urgent</span>` : ""}
+          ${accountLink}
+        </div>
+      </div>
+      <div class="task-side">
+        <button class="task-action-btn" type="button" data-variant="danger" data-action="delete-task" data-tid="${escapeHtml(t.id)}" aria-label="Delete task">✕</button>
+      </div>
+    </div>
+  `;
+}
+
+function renderNotesSection(p) {
+  const list = (notesForPractice(p) || []).slice().sort((a, b) =>
+    (b.created_at || "").localeCompare(a.created_at || "")
+  );
+  if (!list.length) return "";
+
+  const items = list.map(n => {
+    const when = new Date(n.created_at);
+    const stamp = isNaN(+when) ? n.created_at : when.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
+    return `
+      <article class="note-card" data-needs-cleanup="${n.needs_cleanup}">
+        <header class="note-card-head">
+          <span class="note-when">${escapeHtml(stamp)}</span>
+          ${n.needs_cleanup ? `<span class="note-cleanup-flag">Needs cleanup</span>` : ""}
+        </header>
+        <div class="note-text">${escapeHtml(n.text)}</div>
+        <footer class="note-actions">
+          ${n.needs_cleanup ? `<button class="note-mini" data-variant="primary" type="button" data-action="retry-note-cleanup" data-nid="${escapeHtml(n.id)}">Retry cleanup</button>` : ""}
+          <button class="note-mini" type="button" data-action="copy-note" data-nid="${escapeHtml(n.id)}">Copy</button>
+          <button class="note-mini" data-variant="danger" type="button" data-action="delete-note" data-nid="${escapeHtml(n.id)}">Delete</button>
+        </footer>
+      </article>
+    `;
+  }).join("");
+
+  return `
+    <section class="detail-block">
+      <h3>Notes <span style="color:var(--text-dim);font-weight:600;">· ${list.length}</span></h3>
+      <div class="notes-list">${items}</div>
+    </section>
+  `;
+}
+
+function renderVolumeSection(p) {
+  const status = p.account_status || "no_data";
+  // No SF data and no providers we'd ever match — quiet placeholder.
+  if (status === "no_data") {
+    return `
+      <section class="detail-block">
+        <h3>Volume</h3>
+        <div class="empty-state">
+          <strong>No CRM match.</strong>None of this practice's registry providers appear in the CRM export. Either the providers aren't in our customer list, or the names need reconciliation.
+        </div>
+      </section>
+    `;
+  }
+
+  const q1 = p.q1_2026_volume || 0;
+  const q4 = p.q4_2025_volume || 0;
+  const q3 = p.q3_2025_volume || 0;
+  const qoq = p.qoq_change || 0;
+  const dir = trendDir(qoq);
+  const sign = qoq > 0 ? "+" : "";
+
+  let callout = "";
+  if (status === "dropped") {
+    callout = `
+      <div class="callout" data-tone="danger">
+        <span class="callout-title">Drop-off</span>
+        <span class="callout-body">This account ordered ${p.prior_4q_volume} test${p.prior_4q_volume === 1 ? "" : "s"} in the prior 4 quarters but 0 in Q1 2026.</span>
+      </div>
+    `;
+  } else if (status === "dabbler") {
+    callout = `
+      <div class="callout" data-tone="warning">
+        <span class="callout-title">Dabbler</span>
+        <span class="callout-body">${escapeHtml(DABBLER_COACHING)}</span>
+      </div>
+    `;
+  }
+
+  const providers = (p.provider_volumes || []).slice();
+  const providerHtml = providers.length ? `
+    <h3 style="margin-top:18px;">By provider</h3>
+    <div class="provider-table">
+      ${providers.map(v => `
+        <div class="provider-row">
+          <div class="provider-name">
+            ${escapeHtml(v.name)}
+            ${v.target ? `<span class="provider-target-badge" title="Target rep">TARGET</span>` : ""}
+            ${v.co_flag ? `<span class="provider-co-badge" title="CO flag">CO</span>` : ""}
+          </div>
+          <div class="provider-q1">${v.q1_2026}</div>
+          <div class="provider-avg">${v.avg.toFixed(1)} avg</div>
+          ${v.specialty && v.specialty !== "Urology" ? `<div class="provider-row-foot">${escapeHtml(v.specialty)}</div>` : ""}
+        </div>
+      `).join("")}
+    </div>
+  ` : "";
+
+  return `
+    <section class="detail-block">
+      <h3>Volume <span class="status-pill" data-status="${escapeHtml(status)}" style="margin-left:8px;">${escapeHtml(STATUS_LABELS[status] || status)}</span></h3>
+      ${callout}
+      <div class="volume-stats">
+        <div class="volume-stat">
+          <div class="volume-stat-num">${q1}</div>
+          <div class="volume-stat-label">Q1 2026</div>
+        </div>
+        <div class="volume-stat">
+          <div class="volume-stat-num">${q4}</div>
+          <div class="volume-stat-label">Q4 2025</div>
+        </div>
+        <div class="volume-stat">
+          <div class="volume-stat-num">${q3}</div>
+          <div class="volume-stat-label">Q3 2025</div>
+        </div>
+      </div>
+      <div style="font-size:13px;color:var(--text-muted);margin-bottom:8px;">
+        QoQ <span class="trend" data-dir="${dir}">${sign}${qoq}</span>
+        ${p.avg_quarterly ? ` · ${p.avg_quarterly.toFixed(1)} avg quarterly across matched providers` : ""}
+      </div>
+      ${providerHtml}
+    </section>
+  `;
+}
+
+function renderStaffSection(p) {
+  const list = contactsForPractice(p);
+  const editing = state.formOpen;
+  const draft = state.formDraft || { name: "", role: "Nurse", phone: "", email: "", notes: "" };
+
+  let body = "";
+  if (editing) {
+    const isEdit = state.editingContactId !== null;
+    const opts = ROLE_OPTIONS.map(r =>
+      `<option value="${escapeHtml(r)}"${draft.role === r ? " selected" : ""}>${escapeHtml(r)}</option>`
+    ).join("");
+    body = `
+      <form class="contact-form" id="contactForm" autocomplete="off" novalidate>
+        ${state.scanState !== "idle" ? renderScanStatus() : ""}
+        <div class="form-row">
+          <label class="form-label" for="cf_name">Name</label>
+          <input class="form-input" id="cf_name" name="name" type="text" autocapitalize="words" value="${escapeHtml(draft.name)}" required>
+        </div>
+        <div class="form-row" data-cols="2">
+          <div class="form-row">
+            <label class="form-label" for="cf_role">Role</label>
+            <select class="form-select" id="cf_role" name="role">${opts}</select>
+          </div>
+          <div class="form-row">
+            <label class="form-label" for="cf_phone">Phone</label>
+            <input class="form-input" id="cf_phone" name="phone" type="tel" inputmode="tel" value="${escapeHtml(draft.phone)}">
+          </div>
+        </div>
+        <div class="form-row" data-cols="2">
+          <div class="form-row">
+            <label class="form-label" for="cf_email">Email</label>
+            <input class="form-input" id="cf_email" name="email" type="email" autocapitalize="off" autocorrect="off" value="${escapeHtml(draft.email)}">
+          </div>
+          <div class="form-row">
+            <label class="form-label" for="cf_birthday">Birthday <span style="color:var(--text-dim);font-weight:500;text-transform:none;letter-spacing:normal;">(optional)</span></label>
+            <input class="form-input" id="cf_birthday" name="birthday" type="date" value="${escapeHtml(draft.birthday || "")}">
+          </div>
+        </div>
+        <div class="form-row">
+          <label class="form-label" for="cf_notes">Notes</label>
+          <textarea class="form-textarea" id="cf_notes" name="notes" rows="3">${escapeHtml(draft.notes)}</textarea>
+        </div>
+        <div class="form-actions">
+          <button type="button" class="form-action" data-variant="ghost" data-action="cancel-form">Cancel</button>
+          <button type="submit" class="form-action" data-variant="primary">${isEdit ? "Save changes" : "Add contact"}</button>
+        </div>
+      </form>
+    `;
+  } else {
+    body = `
+      <div class="staff-actions">
+        <button class="staff-action" type="button" data-action="open-form">+ Add contact</button>
+        <label class="staff-action" for="cardFileInput">📷 Scan card</label>
+        <input class="card-file-input" id="cardFileInput" type="file" accept="image/*" capture="environment">
+      </div>
+      ${state.scanState !== "idle" ? `<div style="margin-bottom:12px;">${renderScanStatus()}</div>` : ""}
+      ${list.length === 0 ? `
+        <div class="empty-state">
+          <strong>No staff contacts yet.</strong>Add a nurse navigator, MA, or office manager — these are the people who actually move orders.
+        </div>
+      ` : `
+        <div class="contact-list">
+          ${list.map(renderContactCard).join("")}
+        </div>
+      `}
+    `;
+  }
+
+  return `
+    <section class="detail-block" id="staffBlock">
+      <h3>Staff contacts ${list.length ? `<span style="color:var(--text-dim);font-weight:600;">· ${list.length}</span>` : ""}</h3>
+      ${body}
+    </section>
+  `;
+}
+
+function renderContactCard(c) {
+  const days = daysUntilBirthday(c.birthday);
+  const soon = days !== null && days <= BIRTHDAY_HORIZON_DAYS;
+  const bdayText = c.birthday
+    ? (days === 0
+        ? "🎂 Today"
+        : (soon ? `🎂 ${formatBirthdayShort(c.birthday)} · in ${days} day${days === 1 ? "" : "s"}` : `🎂 ${formatBirthdayShort(c.birthday)}`))
+    : "";
+  return `
+    <article class="contact-card" data-cid="${escapeHtml(c.id)}">
+      <header class="contact-card-head">
+        <span class="contact-name">${escapeHtml(c.name)}</span>
+        <span class="role-badge">${escapeHtml(c.role)}</span>
+      </header>
+      <div class="contact-meta">
+        ${c.phone ? `<a href="tel:${escapeHtml(c.phone.replace(/[^\d+]/g, ''))}">${escapeHtml(c.phone)}</a>` : ""}
+        ${c.email ? `<a href="mailto:${escapeHtml(c.email)}">${escapeHtml(c.email)}</a>` : ""}
+        ${bdayText ? `<span class="contact-birthday" data-soon="${soon}">${escapeHtml(bdayText)}</span>` : ""}
+      </div>
+      ${c.notes ? `<div class="contact-notes">${escapeHtml(c.notes)}</div>` : ""}
+      <footer class="contact-card-foot">
+        <button class="contact-mini" type="button" data-action="edit-contact" data-cid="${escapeHtml(c.id)}">Edit</button>
+        <button class="contact-mini" type="button" data-variant="danger" data-action="delete-contact" data-cid="${escapeHtml(c.id)}">Delete</button>
+      </footer>
+    </article>
+  `;
+}
+
+function renderScanStatus() {
+  if (state.scanState === "idle") return "";
+  const previewImg = state.scanPreviewURL
+    ? `<img class="scan-preview" src="${state.scanPreviewURL}" alt="Card preview">`
+    : `<div class="scan-preview"></div>`;
+  if (state.scanState === "reading") {
+    return `
+      <div class="scan-status">
+        ${previewImg}
+        <div>
+          <div class="scan-msg"><span class="spinner"></span>Reading card...</div>
+          <div class="scan-sub">First scan downloads ~5 MB of OCR data. Subsequent scans run offline.</div>
+        </div>
+      </div>
+    `;
+  }
+  if (state.scanState === "error") {
+    return `
+      <div class="scan-status">
+        ${previewImg}
+        <div>
+          <div class="scan-msg" style="color:#B23E3E;">Scan failed</div>
+          <div class="scan-sub">${escapeHtml(state.scanError || "Tap Scan card to try again.")}</div>
+        </div>
+      </div>
+    `;
+  }
+  if (state.scanState === "done") {
+    return `
+      <div class="scan-status">
+        ${previewImg}
+        <div>
+          <div class="scan-msg">Card read — review and save</div>
+          <div class="scan-sub">Edit any field that came out wrong, then tap save.</div>
+        </div>
+      </div>
+    `;
+  }
+  return "";
+}
+
+function openDetail(practiceId) {
+  const p = PRACTICES.find(x => x.practice_id === practiceId);
+  if (!p) return;
+  state.detailId = practiceId;
+  state.formOpen = false;
+  state.editingContactId = null;
+  state.formDraft = null;
+  state.editingName = false;
+  state.nameDraft = "";
+  state.taskFormOpen = false;
+  state.taskFormDraft = null;
+  state.showCompletedInDetail = false;
+  state.scanState = "idle";
+  if (state.scanPreviewURL) { URL.revokeObjectURL(state.scanPreviewURL); state.scanPreviewURL = null; }
+  renderDetail();
+  const detail = $("#detailView");
+  detail.dataset.open = "true";
+  detail.scrollTo({ top: 0 });
+  document.body.style.overflow = "hidden";
+  document.body.classList.add("detail-open");
+}
+
+function renderDetail() {
+  const p = PRACTICES.find(x => x.practice_id === state.detailId);
+  if (!p) return;
+
+  const intel = INTEL[p.cross_cutting_system];
+  const payerNote = PAYER_NOTES[p.cluster];
+  const allPhys = [
+    ...(p.urologist_names || []).map(n => ({ name: n, role: "Urology" })),
+    ...(p.rad_onc_names || []).map(n => ({ name: n, role: "Rad onc" })),
+  ];
+
+  const c = $("#detailContent");
+  c.innerHTML = `
+    <header class="detail-hero">
+      ${state.editingName ? `
+        <form class="name-edit-form" id="nameEditForm" autocomplete="off" novalidate>
+          <input
+            id="nameEditInput"
+            class="name-edit-input"
+            type="text"
+            value="${escapeHtml(state.nameDraft)}"
+            placeholder="${escapeHtml(p.name || 'Practice name')}"
+            autocapitalize="words"
+            autocomplete="off"
+            autocorrect="off"
+            spellcheck="false"
+            required
+          >
+          <div class="name-edit-actions">
+            <button type="submit" class="name-edit-action" data-variant="primary">Save name</button>
+            <button type="button" class="name-edit-action" data-variant="ghost" data-action="cancel-name-edit">Cancel</button>
+            ${customNameFor(p) ? `<button type="button" class="name-edit-action" data-variant="danger" data-action="reset-name">Reset to original</button>` : ""}
+          </div>
+        </form>
+      ` : `
+        <h1 class="detail-name" data-unknown="${isUnknown(p)}">
+          <span class="detail-name-text">${escapeHtml(displayName(p))}</span>
+          <button type="button" class="name-edit-btn" data-action="open-name-edit" aria-label="Edit practice name" title="Edit name">✎</button>
+          ${customNameFor(p) ? `<span class="custom-name-badge" title="Renamed from: ${escapeHtml(p.name)}">✎ custom</span>` : ""}
+        </h1>
+      `}
+      <div class="detail-tags">
+        <span class="tier-pill" data-tier="${escapeHtml(p.tier || '—')}">Tier ${escapeHtml(p.tier || '—')}</span>
+        ${p.cross_cutting_system ? `<span class="tag tag-system">${escapeHtml(p.cross_cutting_system)}</span>` : ""}
+        <span class="tag">${escapeHtml(CLUSTER_NAMES[p.cluster] || p.cluster || "")}</span>
+        ${p.has_rad_onc ? '<span class="tag">Rad onc on site</span>' : ""}
+        ${p.is_transfer_zip ? '<span class="tag">Transfer zip</span>' : ""}
+      </div>
+      <div class="detail-addr">${escapeHtml(fmtAddress(p) || "Address unavailable")}</div>
+      <div class="cta-row">
+        ${p.address_line1 ? `<a class="cta" href="${mapsHref(p)}" target="_blank" rel="noopener noreferrer">Get directions</a>` : ""}
+        ${p.phone ? `<a class="cta cta-secondary" href="tel:${escapeHtml(p.phone.replace(/\s+/g, ''))}">Call ${escapeHtml(p.phone)}</a>` : ""}
+      </div>
+    </header>
+
+    <section class="detail-block">
+      <h3>Provider count</h3>
+      <div class="kv-grid">
+        <div class="kv"><div class="kv-num">${p.physician_count || 0}</div><div class="kv-label">Total</div></div>
+        <div class="kv"><div class="kv-num">${(p.urologist_names || []).length}</div><div class="kv-label">Urologists</div></div>
+        <div class="kv"><div class="kv-num">${(p.rad_onc_names || []).length}</div><div class="kv-label">Rad onc</div></div>
+      </div>
+    </section>
+
+    ${renderStaffSection(p)}
+
+    ${renderAccessSection(p)}
+
+    ${renderTasksSection(p)}
+
+    ${renderVolumeSection(p)}
+
+    ${intel ? `
+      <section class="detail-block">
+        <h3>Competitive intel — ${escapeHtml(p.cross_cutting_system)}</h3>
+        <div class="intel-card" style="margin:0;">
+          <header class="intel-head">
+            <span class="intel-tone" data-tone="${intel.tone}">${intel.tone === "priority" ? "KOL Priority" : intel.tone === "entrant" ? "New Entrant" : intel.tone}</span>
+          </header>
+          <p class="intel-line">${escapeHtml(intel.line)}</p>
+        </div>
+      </section>
+    ` : ""}
+
+    ${payerNote ? `
+      <section class="detail-block">
+        <h3>Payer landscape — ${escapeHtml(CLUSTER_NAMES[p.cluster] || p.cluster || "")}</h3>
+        <p class="body-text">${escapeHtml(payerNote)}</p>
+      </section>
+    ` : ""}
+
+    ${allPhys.length ? `
+      <section class="detail-block">
+        <h3>Physicians (${allPhys.length})</h3>
+        <ul class="physician-list">
+          ${allPhys.map(d => `
+            <li><span>${escapeHtml(d.name)}</span><span class="physician-role">${escapeHtml(d.role)}</span></li>
+          `).join("")}
+        </ul>
+      </section>
+    ` : ""}
+
+    ${renderNotesSection(p)}
+  `;
+
+  // After painting the form (when editing), focus the first input so iPad's
+  // keyboard pops up and the rep can start typing immediately.
+  if (state.formOpen) {
+    const first = $("#cf_name");
+    if (first) first.focus({ preventScroll: true });
+  }
+
+  // Wire scan-card file input every render — the element is replaced.
+  const cardInput = $("#cardFileInput");
+  if (cardInput) cardInput.addEventListener("change", onCardSelected);
+}
+
+function closeDetail() {
+  // Voice panel hangs off the detail — close it whenever detail closes.
+  if (state.voiceOpen) closeVoicePanel();
+  state.detailId = null;
+  state.formOpen = false;
+  state.editingContactId = null;
+  state.formDraft = null;
+  state.editingName = false;
+  state.nameDraft = "";
+  state.taskFormOpen = false;
+  state.taskFormDraft = null;
+  state.scanState = "idle";
+  if (state.scanPreviewURL) { URL.revokeObjectURL(state.scanPreviewURL); state.scanPreviewURL = null; }
+  $("#detailView").dataset.open = "false";
+  document.body.style.overflow = "";
+  document.body.classList.remove("detail-open");
+}
+
+/* ─── Contact form / scan handlers ────────────────────────────── */
+function openContactForm(editingId = null) {
+  let draft = { name: "", role: "Nurse", phone: "", email: "", birthday: "", notes: "" };
+  if (editingId) {
+    const c = state.contacts.find(x => x.id === editingId);
+    if (c) draft = {
+      name: c.name, role: c.role, phone: c.phone, email: c.email,
+      birthday: c.birthday || "",
+      notes: c.notes || "",
+    };
+  }
+  state.formOpen = true;
+  state.editingContactId = editingId;
+  state.formDraft = draft;
+  renderDetail();
+}
+
+function cancelContactForm() {
+  state.formOpen = false;
+  state.editingContactId = null;
+  state.formDraft = null;
+  state.scanState = "idle";
+  if (state.scanPreviewURL) { URL.revokeObjectURL(state.scanPreviewURL); state.scanPreviewURL = null; }
+  renderDetail();
+}
+
+function captureFormDraft() {
+  // Snapshot whatever the user has typed so far so re-renders (e.g. scan
+  // status updates) don't blow away in-flight input.
+  const f = $("#contactForm");
+  if (!f) return;
+  state.formDraft = {
+    name: f.elements.name.value || "",
+    role: f.elements.role.value || "Nurse",
+    phone: f.elements.phone.value || "",
+    email: f.elements.email.value || "",
+    birthday: f.elements.birthday ? (f.elements.birthday.value || "") : "",
+    notes: f.elements.notes.value || "",
+  };
+}
+
+function submitContactForm(ev) {
+  if (ev) ev.preventDefault();
+  captureFormDraft();
+  const draft = state.formDraft;
+  if (!draft || !draft.name.trim()) {
+    const nameInput = $("#cf_name");
+    if (nameInput) nameInput.focus();
+    return;
+  }
+  const p = PRACTICES.find(x => x.practice_id === state.detailId);
+  if (!p) return;
+  const now = new Date().toISOString();
+  if (state.editingContactId) {
+    const idx = state.contacts.findIndex(c => c.id === state.editingContactId);
+    if (idx >= 0) {
+      state.contacts[idx] = {
+        ...state.contacts[idx],
+        name: draft.name.trim(),
+        role: draft.role,
+        phone: draft.phone.trim(),
+        email: draft.email.trim(),
+        birthday: (draft.birthday || "").trim(),
+        notes: draft.notes.trim(),
+        updated_at: now,
+      };
+    }
+  } else {
+    state.contacts.push({
+      id: newId(),
+      address_key: addressKey(p),
+      name: draft.name.trim(),
+      role: draft.role,
+      phone: draft.phone.trim(),
+      email: draft.email.trim(),
+      birthday: (draft.birthday || "").trim(),
+      notes: draft.notes.trim(),
+      created_at: now,
+      updated_at: now,
+    });
+  }
+  saveContacts();
+  cancelContactForm();
+  // Refresh whichever lists are visible.
+  renderAccounts();
+  renderContactsTab();
+}
+
+function deleteContact(id) {
+  const c = state.contacts.find(x => x.id === id);
+  if (!c) return;
+  if (!confirm(`Delete ${c.name}?`)) return;
+  state.contacts = state.contacts.filter(x => x.id !== id);
+  saveContacts();
+  renderDetail();
+  renderAccounts();
+  renderContactsTab();
+}
+
+/* ─── Voice notes ───────────────────────────────────────── */
+function openVoicePanel() {
+  if (!state.detailId) return;
+  state.voiceOpen = true;
+  state.voiceState = "idle";
+  state.voiceRaw = "";
+  state.voiceCleaned = "";
+  state.voiceError = "";
+  state.voiceFallbackText = "";
+  $("#voicePanel").dataset.open = "true";
+
+  const p = PRACTICES.find(x => x.practice_id === state.detailId);
+  if (p) {
+    $("#voicePanelContext").textContent =
+      displayName(p) + " · " +
+      new Date().toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
+  }
+
+  // Auto-start recording when the speech API is available; otherwise the
+  // panel switches to its text-input fallback.
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (SR) {
+    startVoiceRecording();
+  } else {
+    state.voiceState = "unavailable";
+    renderVoicePanel();
+  }
+}
+
+function closeVoicePanel({ keepNotes = false } = {}) {
+  stopVoiceRecording();
+  state.voiceOpen = false;
+  state.voiceState = "idle";
+  state.voiceRecognition = null;
+  if (!keepNotes) {
+    state.voiceRaw = "";
+    state.voiceCleaned = "";
+    state.voiceError = "";
+    state.voiceFallbackText = "";
+  }
+  $("#voicePanel").dataset.open = "false";
+  const mic = $("#voiceMic");
+  if (mic) mic.dataset.recording = "false";
+}
+
+function startVoiceRecording() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) {
+    state.voiceState = "unavailable";
+    renderVoicePanel();
+    return;
+  }
+
+  state.voiceRaw = "";
+  state.voiceCleaned = "";
+  state.voiceError = "";
+  state.voiceState = "recording";
+
+  const recog = new SR();
+  recog.lang = "en-US";
+  recog.continuous = true;
+  recog.interimResults = true;
+
+  let finalText = "";
+  const resetSilence = () => {
+    if (state.voiceSilenceTimer) clearTimeout(state.voiceSilenceTimer);
+    state.voiceSilenceTimer = setTimeout(() => {
+      try { recog.stop(); } catch (_e) {}
+    }, VOICE_SILENCE_MS);
+  };
+
+  recog.onresult = (event) => {
+    let interim = "";
+    for (let i = event.resultIndex; i < event.results.length; i++) {
+      const t = event.results[i][0].transcript;
+      if (event.results[i].isFinal) finalText += t + " ";
+      else interim += t;
+    }
+    state.voiceRaw = (finalText + interim).trim();
+    renderVoicePanel();
+    resetSilence();
+  };
+
+  recog.onerror = (event) => {
+    if (state.voiceSilenceTimer) { clearTimeout(state.voiceSilenceTimer); state.voiceSilenceTimer = null; }
+    if (event.error === "no-speech") {
+      // Treat as graceful timeout — let onend handle the no-content path.
+      return;
+    }
+    state.voiceState = "error";
+    state.voiceError = "Mic error: " + (event.error || "unknown");
+    renderVoicePanel();
+  };
+
+  recog.onend = () => {
+    if (state.voiceSilenceTimer) { clearTimeout(state.voiceSilenceTimer); state.voiceSilenceTimer = null; }
+    if (state.voiceState !== "recording") return;
+    if (!state.voiceRaw.trim()) {
+      state.voiceState = "error";
+      state.voiceError = "No speech detected. Tap the mic to try again.";
+      renderVoicePanel();
+      return;
+    }
+    runCleanup();
+  };
+
+  state.voiceRecognition = recog;
+  try {
+    recog.start();
+    resetSilence();
+  } catch (e) {
+    state.voiceState = "error";
+    state.voiceError = "Could not start mic: " + (e.message || e);
+  }
+  renderVoicePanel();
+}
+
+function stopVoiceRecording() {
+  if (state.voiceRecognition) {
+    try { state.voiceRecognition.stop(); } catch (_e) {}
+  }
+  if (state.voiceSilenceTimer) {
+    clearTimeout(state.voiceSilenceTimer);
+    state.voiceSilenceTimer = null;
+  }
+}
+
+async function runCleanup() {
+  state.voiceState = "processing";
+  state.voiceExtractedTasks = [];
+  renderVoicePanel();
+  try {
+    const raw = await cleanupTranscript(state.voiceRaw);
+    const parsed = parseCleanupResponse(raw);
+    state.voiceCleaned = parsed.notes || raw;
+    state.voiceExtractedTasks = parsed.tasks.map(text => ({ text, added: false }));
+    state.voiceState = "complete";
+  } catch (e) {
+    state.voiceCleaned = "";
+    state.voiceExtractedTasks = [];
+    state.voiceError = e.message || "Cleanup failed";
+    state.voiceState = "error";
+  }
+  renderVoicePanel();
+}
+
+function addExtractedTaskToAccount(idx) {
+  const item = state.voiceExtractedTasks[idx];
+  if (!item || item.added) return;
+  const p = PRACTICES.find(x => x.practice_id === state.detailId);
+  if (!p) return;
+  addTask(p, { text: item.text, due_date: "", priority: "normal" });
+  state.voiceExtractedTasks[idx].added = true;
+  renderVoicePanel();
+}
+
+function runFallbackCleanup() {
+  state.voiceRaw = state.voiceFallbackText.trim();
+  if (!state.voiceRaw) return;
+  runCleanup();
+}
+
+function copyCleanedToClipboard() {
+  const text = state.voiceCleaned;
+  if (!text) return;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).catch(() => fallbackCopy(text));
+  } else {
+    fallbackCopy(text);
+  }
+  // Brief visual feedback inline rather than a toast — keeps focus on the panel.
+  const btn = $('[data-action="copy-cleaned"]');
+  if (btn) {
+    const orig = btn.textContent;
+    btn.textContent = "Copied ✓";
+    setTimeout(() => { btn.textContent = orig; }, 1200);
+  }
+}
+
+function fallbackCopy(text) {
+  const ta = document.createElement("textarea");
+  ta.value = text;
+  ta.style.position = "fixed";
+  ta.style.opacity = "0";
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand("copy"); } catch (_e) {}
+  document.body.removeChild(ta);
+}
+
+function saveCleanedToAccount() {
+  const p = PRACTICES.find(x => x.practice_id === state.detailId);
+  if (!p) return;
+  if (!state.voiceCleaned) return;
+  appendNote(p, { text: state.voiceCleaned, raw: state.voiceRaw, needsCleanup: false });
+  closeVoicePanel();
+  renderDetail();
+}
+
+function saveRawAsNeedsCleanup() {
+  const p = PRACTICES.find(x => x.practice_id === state.detailId);
+  if (!p) return;
+  if (!state.voiceRaw) return;
+  appendNote(p, { text: state.voiceRaw, raw: state.voiceRaw, needsCleanup: true });
+  closeVoicePanel();
+  renderDetail();
+}
+
+async function retryNoteCleanup(noteId) {
+  // Find the note
+  let target = null, ownerKey = null;
+  for (const key of Object.keys(state.notes)) {
+    const found = state.notes[key].find(n => n.id === noteId);
+    if (found) { target = found; ownerKey = key; break; }
+  }
+  if (!target) return;
+  const sourceText = target.raw || target.text;
+  if (!sourceText) return;
+  try {
+    const cleaned = await cleanupTranscript(sourceText);
+    updateNote(noteId, { text: cleaned, needs_cleanup: false });
+  } catch (e) {
+    alert("Cleanup failed: " + (e.message || "unknown error"));
+    return;
+  }
+  renderDetail();
+}
+
+function renderVoicePanel() {
+  const body = $("#voicePanelBody");
+  if (!body) return;
+  const mic = $("#voiceMic");
+  if (mic) mic.dataset.recording = state.voiceState === "recording" ? "true" : "false";
+
+  const statusLine = {
+    idle:        "Tap the mic to record.",
+    recording:   "🔴 Listening… auto-stops after 3 s of silence.",
+    processing:  "✨ Cleaning up with Claude…",
+    complete:    "Ready — review and save.",
+    error:       state.voiceError || "Something went wrong.",
+    unavailable: "Speech recognition not available on this browser. Type your note instead.",
+  }[state.voiceState] || "";
+
+  let html = "";
+
+  // Status banner
+  html += `<div class="voice-status" data-state="${escapeHtml(state.voiceState)}">${escapeHtml(statusLine)}</div>`;
+
+  // Fallback text input — only when speech API isn't there
+  if (state.voiceState === "unavailable") {
+    html += `
+      <label class="voice-block-label" for="voiceFallback">Note</label>
+      <textarea class="voice-fallback" id="voiceFallback" placeholder="Type rough notes — Claude will clean them up.">${escapeHtml(state.voiceFallbackText)}</textarea>
+      <div class="voice-actions">
+        <button class="voice-action" data-variant="primary" data-action="run-fallback-cleanup">Clean up with Claude</button>
+        <button class="voice-action" data-variant="ghost" data-action="close-voice">Cancel</button>
+      </div>
+    `;
+  } else {
+    // Raw transcript area (shown during recording, processing, complete, error)
+    if (state.voiceRaw || state.voiceState !== "idle") {
+      html += `
+        <div>
+          <div class="voice-block-label">Raw transcript</div>
+          <div class="voice-text" data-empty="${!state.voiceRaw}">${escapeHtml(state.voiceRaw || "(silence)")}</div>
+        </div>
+      `;
+    }
+    // Cleaned area
+    if (state.voiceState === "complete" && state.voiceCleaned) {
+      html += `
+        <div>
+          <div class="voice-block-label"><span>Cleaned notes (CRM-style)</span><span style="font-weight:500;color:var(--text-dim);text-transform:none;letter-spacing:0;">claude-sonnet-4-6</span></div>
+          <div class="voice-text voice-text-cleaned">${escapeHtml(state.voiceCleaned)}</div>
+        </div>
+      `;
+      if (state.voiceExtractedTasks && state.voiceExtractedTasks.length) {
+        html += `
+          <div>
+            <div class="voice-block-label"><span>Extracted tasks</span><span style="font-weight:500;color:var(--text-dim);text-transform:none;letter-spacing:0;">tap to add</span></div>
+            <div class="voice-extracted-tasks">
+              ${state.voiceExtractedTasks.map((it, idx) => `
+                <div class="voice-extracted-task" data-added="${it.added}">
+                  <span style="flex:1;">${escapeHtml(it.text)}</span>
+                  <button type="button" data-action="add-extracted-task" data-idx="${idx}" ${it.added ? "disabled" : ""}>${it.added ? "Added ✓" : "Add to tasks"}</button>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        `;
+      }
+    }
+    // Action buttons depend on state
+    const actions = [];
+    if (state.voiceState === "recording") {
+      actions.push(`<button class="voice-action" data-variant="primary" data-action="stop-voice">Stop now</button>`);
+      actions.push(`<button class="voice-action" data-variant="ghost" data-action="close-voice">Cancel</button>`);
+    } else if (state.voiceState === "processing") {
+      actions.push(`<button class="voice-action" data-variant="ghost" data-action="close-voice">Cancel</button>`);
+    } else if (state.voiceState === "complete") {
+      actions.push(`<button class="voice-action" data-variant="primary" data-action="save-cleaned">Save to account</button>`);
+      actions.push(`<button class="voice-action" data-variant="secondary" data-action="copy-cleaned">Copy</button>`);
+      actions.push(`<button class="voice-action" data-variant="ghost" data-action="close-voice">Discard</button>`);
+    } else if (state.voiceState === "error") {
+      const canRetryCleanup = !!state.voiceRaw;
+      const canSaveRaw = !!state.voiceRaw;
+      if (canRetryCleanup) actions.push(`<button class="voice-action" data-variant="primary" data-action="retry-cleanup-current">Retry cleanup</button>`);
+      if (canSaveRaw) actions.push(`<button class="voice-action" data-variant="secondary" data-action="save-raw">Save raw (needs cleanup)</button>`);
+      actions.push(`<button class="voice-action" data-variant="ghost" data-action="restart-voice">Re-record</button>`);
+      actions.push(`<button class="voice-action" data-variant="ghost" data-action="close-voice">Close</button>`);
+    } else if (state.voiceState === "idle") {
+      actions.push(`<button class="voice-action" data-variant="primary" data-action="restart-voice">Start recording</button>`);
+      actions.push(`<button class="voice-action" data-variant="ghost" data-action="close-voice">Close</button>`);
+    }
+    html += `<div class="voice-actions">${actions.join("")}</div>`;
+  }
+
+  body.innerHTML = html;
+}
+
+/* ─── Practice-name edit handlers ───────────────────────── */
+function openNameEdit() {
+  const p = PRACTICES.find(x => x.practice_id === state.detailId);
+  if (!p) return;
+  state.editingName = true;
+  state.nameDraft = displayName(p);
+  renderDetail();
+  // Move focus to input after render and select-all so a fresh edit
+  // overwrites cleanly.
+  const input = $("#nameEditInput");
+  if (input) {
+    input.focus({ preventScroll: true });
+    try { input.setSelectionRange(0, input.value.length); } catch (_e) {}
+  }
+}
+
+function cancelNameEdit() {
+  state.editingName = false;
+  state.nameDraft = "";
+  renderDetail();
+}
+
+function submitNameEdit(ev) {
+  if (ev) ev.preventDefault();
+  const input = $("#nameEditInput");
+  if (!input) return;
+  const p = PRACTICES.find(x => x.practice_id === state.detailId);
+  if (!p) return;
+  const value = (input.value || "").trim();
+  if (!value) {
+    input.focus();
+    return;
+  }
+  setCustomName(p, value);
+  state.editingName = false;
+  state.nameDraft = "";
+  renderDetail();
+  renderAccounts();
+  renderContactsTab();
+  renderBriefing();
+}
+
+function resetNameEdit() {
+  const p = PRACTICES.find(x => x.practice_id === state.detailId);
+  if (!p) return;
+  clearCustomName(p);
+  state.editingName = false;
+  state.nameDraft = "";
+  renderDetail();
+  renderAccounts();
+  renderContactsTab();
+  renderBriefing();
+}
+
+function onCardSelected(ev) {
+  const file = ev.target.files && ev.target.files[0];
+  if (!file) return;
+  // Reset the input so the same file can be re-selected later.
+  ev.target.value = "";
+  if (state.scanPreviewURL) URL.revokeObjectURL(state.scanPreviewURL);
+  state.scanPreviewURL = URL.createObjectURL(file);
+  state.scanState = "reading";
+  state.scanError = null;
+  // Open the form (with empty draft if not already open) so user sees the
+  // status panel and the form together.
+  if (!state.formOpen) {
+    state.formOpen = true;
+    state.editingContactId = null;
+    state.formDraft = { name: "", role: "Nurse", phone: "", email: "", notes: "" };
+  } else {
+    captureFormDraft();
+  }
+  renderDetail();
+
+  loadTesseract()
+    .then(T => T.recognize(file, "eng"))
+    .then(res => {
+      const text = (res && res.data && res.data.text) || "";
+      const fields = parseBusinessCard(text);
+      // Merge OCR results into draft, preserving anything user already typed.
+      const cur = state.formDraft || { name: "", role: "Nurse", phone: "", email: "", notes: "" };
+      state.formDraft = {
+        name: cur.name || fields.name,
+        role: cur.role || "Nurse",
+        phone: cur.phone || fields.phone,
+        email: cur.email || fields.email,
+        notes: cur.notes,
+      };
+      state.scanState = "done";
+      renderDetail();
+    })
+    .catch(err => {
+      state.scanState = "error";
+      state.scanError = err && err.message ? err.message : "OCR failed";
+      renderDetail();
+    });
+}
+
+/* ───────────────────────── View switching ──────────────────────── */
+function setView(view) {
+  state.view = view;
+  $$(".tab").forEach(t => t.setAttribute("aria-selected", t.dataset.view === view ? "true" : "false"));
+  $$(".view").forEach(v => v.dataset.active = v.dataset.view === view ? "true" : "false");
+  window.scrollTo({ top: 0 });
+}
+
+/* ───────────────────────── Wiring ──────────────────────────────── */
+function init() {
+  state.contacts = loadContacts();
+  state.access = loadAccess();
+  state.customNames = loadCustomNames();
+  state.notes = loadNotes();
+  state.tasks = loadTasks();
+
+  buildChips();
+  buildTaskFilterChips();
+  renderBriefing();
+  renderAccounts();
+  renderTasksTab();
+  renderContactsTab();
+
+  $$(".tab").forEach(t => t.addEventListener("click", () => setView(t.dataset.view)));
+
+  // Search input
+  const input = $("#searchInput");
+  const clear = $("#searchClear");
+  input.addEventListener("input", (e) => {
+    state.query = e.target.value;
+    clear.dataset.show = state.query ? "true" : "false";
+    renderAccounts();
+  });
+  clear.addEventListener("click", () => {
+    state.query = "";
+    input.value = "";
+    clear.dataset.show = "false";
+    input.focus();
+    renderAccounts();
+  });
+
+  // Clear filters
+  $("#clearFilters").addEventListener("click", () => {
+    state.query = "";
+    state.tierFilter.clear();
+    state.clusterFilter.clear();
+    state.statusFilter.clear();
+    input.value = "";
+    clear.dataset.show = "false";
+    $$("#tierChips .chip, #clusterChips .chip, #statusChips .chip").forEach(c => c.setAttribute("aria-pressed", "false"));
+    renderAccounts();
+  });
+
+  // Contacts-tab search
+  const cInput = $("#contactSearchInput");
+  const cClear = $("#contactSearchClear");
+  cInput.addEventListener("input", (e) => {
+    state.contactsQuery = e.target.value;
+    cClear.dataset.show = state.contactsQuery ? "true" : "false";
+    renderContactsTab();
+  });
+  cClear.addEventListener("click", () => {
+    state.contactsQuery = "";
+    cInput.value = "";
+    cClear.dataset.show = "false";
+    cInput.focus();
+    renderContactsTab();
+  });
+
+  // Delegate row taps for opening details (briefing engine list, accounts list,
+  // contacts list). Use closest() so taps on inner elements still bubble.
+  document.addEventListener("click", (e) => {
+    // Action buttons inside the detail (form / contact card / scan / cancel)
+    const action = e.target.closest("[data-action]");
+    if (action) {
+      const a = action.dataset.action;
+      if (a === "open-form") { e.preventDefault(); openContactForm(null); return; }
+      if (a === "edit-contact") { e.preventDefault(); openContactForm(action.dataset.cid); return; }
+      if (a === "delete-contact") { e.preventDefault(); deleteContact(action.dataset.cid); return; }
+      if (a === "cancel-form") { e.preventDefault(); cancelContactForm(); return; }
+      if (a === "open-name-edit") { e.preventDefault(); openNameEdit(); return; }
+      if (a === "cancel-name-edit") { e.preventDefault(); cancelNameEdit(); return; }
+      if (a === "reset-name") { e.preventDefault(); resetNameEdit(); return; }
+
+      // Tasks
+      if (a === "open-task-form") { e.preventDefault(); openTaskForm(); return; }
+      if (a === "cancel-task-form") { e.preventDefault(); cancelTaskForm(); return; }
+      if (a === "toggle-task") {
+        e.preventDefault();
+        toggleTaskCompleted(action.dataset.tid);
+        renderDetail();
+        renderTasksTab();
+        renderTasksDue();
+        return;
+      }
+      if (a === "select-task") {
+        e.preventDefault();
+        const tid = action.dataset.tid;
+        if (state.tasksSelected.has(tid)) state.tasksSelected.delete(tid);
+        else state.tasksSelected.add(tid);
+        renderTasksTab();
+        return;
+      }
+      if (a === "delete-task") {
+        e.preventDefault();
+        const tid = action.dataset.tid;
+        if (confirm("Delete this task?")) {
+          deleteTask(tid);
+          state.tasksSelected.delete(tid);
+          renderDetail();
+          renderTasksTab();
+          renderTasksDue();
+        }
+        return;
+      }
+      if (a === "show-completed-detail") { e.preventDefault(); state.showCompletedInDetail = true; renderDetail(); return; }
+      if (a === "hide-completed-detail") { e.preventDefault(); state.showCompletedInDetail = false; renderDetail(); return; }
+      if (a === "bulk-clear") { e.preventDefault(); state.tasksSelected.clear(); renderTasksTab(); return; }
+      if (a === "bulk-complete") {
+        e.preventDefault();
+        bulkCompleteTasks(state.tasksSelected);
+        state.tasksSelected.clear();
+        renderTasksTab();
+        renderTasksDue();
+        return;
+      }
+      if (a === "goto-tasks-tab") { e.preventDefault(); setView("tasks"); return; }
+
+      // Voice notes
+      if (a === "close-voice") { e.preventDefault(); closeVoicePanel(); return; }
+      if (a === "stop-voice") { e.preventDefault(); stopVoiceRecording(); return; }
+      if (a === "restart-voice") { e.preventDefault(); startVoiceRecording(); return; }
+      if (a === "copy-cleaned") { e.preventDefault(); copyCleanedToClipboard(); return; }
+      if (a === "save-cleaned") { e.preventDefault(); saveCleanedToAccount(); return; }
+      if (a === "save-raw") { e.preventDefault(); saveRawAsNeedsCleanup(); return; }
+      if (a === "retry-cleanup-current") { e.preventDefault(); runCleanup(); return; }
+      if (a === "run-fallback-cleanup") { e.preventDefault(); runFallbackCleanup(); return; }
+      if (a === "add-extracted-task") { e.preventDefault(); addExtractedTaskToAccount(+action.dataset.idx); return; }
+
+      // Notes
+      if (a === "retry-note-cleanup") { e.preventDefault(); retryNoteCleanup(action.dataset.nid); return; }
+      if (a === "copy-note") {
+        e.preventDefault();
+        const note = (Object.values(state.notes).flat()).find(n => n.id === action.dataset.nid);
+        if (note) {
+          if (navigator.clipboard) navigator.clipboard.writeText(note.text).catch(()=>fallbackCopy(note.text));
+          else fallbackCopy(note.text);
+          const orig = action.textContent; action.textContent = "Copied ✓";
+          setTimeout(() => { action.textContent = orig; }, 1200);
+        }
+        return;
+      }
+      if (a === "delete-note") {
+        e.preventDefault();
+        if (confirm("Delete this note?")) {
+          deleteNote(action.dataset.nid);
+          renderDetail();
+        }
+        return;
+      }
+    }
+
+    // Row navigation: open detail
+    const row = e.target.closest("[data-pid]");
+    if (row && row.dataset.pid) {
+      e.preventDefault();
+      openDetail(row.dataset.pid);
+    }
+  });
+
+  // Form submit (delegated — forms are replaced on every render)
+  document.addEventListener("submit", (e) => {
+    if (!e.target) return;
+    if (e.target.id === "contactForm") submitContactForm(e);
+    else if (e.target.id === "nameEditForm") submitNameEdit(e);
+    else if (e.target.id === "taskForm") submitTaskForm(e);
+  });
+
+  // Mic FAB
+  $("#voiceMic").addEventListener("click", () => {
+    if (state.voiceState === "recording") stopVoiceRecording();
+    else openVoicePanel();
+  });
+  $("#voicePanelClose").addEventListener("click", () => closeVoicePanel());
+
+  // Task search + filter
+  const taskInput = $("#taskSearchInput");
+  const taskClear = $("#taskSearchClear");
+  taskInput.addEventListener("input", (e) => {
+    state.tasksQuery = e.target.value;
+    taskClear.dataset.show = state.tasksQuery ? "true" : "false";
+    renderTasksTab();
+  });
+  taskClear.addEventListener("click", () => {
+    state.tasksQuery = "";
+    taskInput.value = "";
+    taskClear.dataset.show = "false";
+    taskInput.focus();
+    renderTasksTab();
+  });
+
+  // Persist in-flight draft as user types so re-renders preserve input
+  document.addEventListener("input", (e) => {
+    if (!e.target) return;
+    if (e.target.closest && e.target.closest("#contactForm")) captureFormDraft();
+    if (e.target.closest && e.target.closest("#taskForm")) captureTaskDraft();
+    // Auto-save access notes textarea while typing.
+    if (e.target.dataset && e.target.dataset.accessField === "notes") {
+      const p = PRACTICES.find(x => x.practice_id === state.detailId);
+      if (p) updateAccessField(p, "notes", e.target.value);
+    }
+    // Persist voice fallback text so re-renders don't blow it away.
+    if (e.target.id === "voiceFallback") {
+      state.voiceFallbackText = e.target.value;
+    }
+  });
+
+  // Auto-save access dropdowns on change.
+  document.addEventListener("change", (e) => {
+    const field = e.target && e.target.dataset && e.target.dataset.accessField;
+    if (!field || field === "notes") return;
+    const p = PRACTICES.find(x => x.practice_id === state.detailId);
+    if (p) updateAccessField(p, field, e.target.value);
+  });
+
+  $("#detailBack").addEventListener("click", closeDetail);
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && state.detailId) closeDetail();
+  });
+
+  // Cross-tab sync — mirror contact / access / custom-name changes from
+  // other open tabs.
+  window.addEventListener("storage", (e) => {
+    if (e.key === CONTACTS_KEY) {
+      state.contacts = loadContacts();
+      renderAccounts();
+      renderContactsTab();
+      if (state.detailId) renderDetail();
+    } else if (e.key === ACCESS_KEY) {
+      state.access = loadAccess();
+      renderAccounts();
+      if (state.detailId) renderDetail();
+    } else if (e.key === CUSTOM_NAMES_KEY) {
+      state.customNames = loadCustomNames();
+      renderBriefing();
+      renderAccounts();
+      renderContactsTab();
+      renderTasksTab();
+      if (state.detailId) renderDetail();
+    } else if (e.key === NOTES_KEY) {
+      state.notes = loadNotes();
+      if (state.detailId) renderDetail();
+    } else if (e.key === TASKS_KEY) {
+      state.tasks = loadTasks();
+      renderBriefing();
+      renderTasksTab();
+      if (state.detailId) renderDetail();
+    }
+  });
+
+  // Service worker (silently ignore in non-secure contexts like file://)
+  if ("serviceWorker" in navigator && location.protocol !== "file:") {
+    navigator.serviceWorker.register("./sw.js").catch(() => {});
+  }
+}
+
+document.addEventListener("DOMContentLoaded", init);
+</script>
+</body>
+</html>

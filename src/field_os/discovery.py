@@ -1,0 +1,137 @@
+"""Discovery trip planner for newly-acquired territory zips.
+
+Rough geographic routing by zip centroid — not a real TSP. The goal is
+a classified list, not an optimized route. Output is Markdown with the
+classification rubric embedded so the rep can mark it up in pen as
+they go.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from datetime import date, timedelta
+from pathlib import Path
+from typing import Any
+
+from .state import load_practices
+
+DISCOVERY_WEEKS = 3
+DAYS_PER_WEEK = 5
+PRACTICES_PER_DAY = 6
+
+
+@dataclass
+class DiscoveryPlan:
+    start_date: date
+    weeks: list[dict[str, Any]]  # each: week_number, days: list of {date, day_name, practices}
+    total_practices: int
+    unrouted_practices: list[dict]  # anything that didn't fit
+
+
+def _zip_centroid_key(p: dict) -> tuple[str, str]:
+    # Rough geographic proximity: group by zip prefix, then zip, then name.
+    zip5 = p.get("zip", "")
+    return (zip5[:3], zip5)
+
+
+def plan_discovery(start_date: date, root: Path | None = None) -> DiscoveryPlan:
+    practices = load_practices(root)
+    transfer = [p for p in practices if p.get("is_transfer_zip")]
+    transfer.sort(key=_zip_centroid_key)
+
+    slots_per_week = DAYS_PER_WEEK * PRACTICES_PER_DAY
+    total_slots = DISCOVERY_WEEKS * slots_per_week
+
+    weeks: list[dict[str, Any]] = []
+    idx = 0
+    for wk in range(DISCOVERY_WEEKS):
+        days: list[dict[str, Any]] = []
+        for d in range(DAYS_PER_WEEK):
+            day_date = start_date + timedelta(days=(wk * 7) + d)
+            chunk = transfer[idx: idx + PRACTICES_PER_DAY]
+            idx += PRACTICES_PER_DAY
+            days.append({
+                "date": day_date.isoformat(),
+                "day_name": day_date.strftime("%A"),
+                "practices": chunk,
+            })
+        weeks.append({"week_number": wk + 1, "days": days})
+
+    unrouted = transfer[total_slots:] if len(transfer) > total_slots else []
+
+    return DiscoveryPlan(
+        start_date=start_date,
+        weeks=weeks,
+        total_practices=len(transfer),
+        unrouted_practices=unrouted,
+    )
+
+
+RUBRIC = """\
+## Classification rubric (fill per practice, pen is fine)
+
+For every stop, answer these five questions before you leave the parking lot:
+
+1. **Ordering any competitor product today?** Us / competitor A / competitor B / none / unknown
+2. **Estimated unit-of-work volume/month?** Rough bucket is fine: 0 / 1-5 / 6-15 / 16+
+3. **Who is the gatekeeper?** Nurse / MA / office mgr / none identified — capture name.
+4. **Receptive to a follow-up?** Yes / no / maybe — and when.
+5. **Any competitive rep already calling on the account?** Who, how often.
+
+Circle the answers. We'll digitize at EOD.
+"""
+
+
+def render_discovery_markdown(plan: DiscoveryPlan) -> str:
+    lines: list[str] = []
+    lines.append(f"# Discovery burst — {DISCOVERY_WEEKS}-week plan")
+    lines.append(f"*Start: {plan.start_date.isoformat()} — "
+                 f"{plan.total_practices} transfer-zip practices in scope*")
+    lines.append("")
+    lines.append("Goal: every is_transfer_zip practice classified by end of "
+                 f"week {DISCOVERY_WEEKS}. This is discovery, not optimization — "
+                 "don't pitch, learn.")
+    lines.append("")
+    lines.append(RUBRIC)
+    lines.append("")
+    if plan.unrouted_practices:
+        lines.append(
+            f"## Overflow — {len(plan.unrouted_practices)} practices didn't fit "
+            f"the {DISCOVERY_WEEKS}-week grid; roll into week {DISCOVERY_WEEKS + 1}."
+        )
+        lines.append("")
+
+    for wk in plan.weeks:
+        lines.append(f"## Week {wk['week_number']}")
+        lines.append("")
+        for day in wk["days"]:
+            lines.append(f"### {day['day_name']} {day['date']}")
+            if not day["practices"]:
+                lines.append("- (empty)")
+                lines.append("")
+                continue
+            for i, p in enumerate(day["practices"], 1):
+                xc = p.get("cross_cutting_system")
+                xc_note = f" [{xc}]" if xc else ""
+                lines.append(
+                    f"{i}. **{p['name']}**{xc_note} — "
+                    f"{p['address_line1']}, {p['city']}, {p['state']} {p['zip']} "
+                    f"({p['physician_count']} provider(s)"
+                    + (", rad onc" if p.get("has_rad_onc") else "")
+                    + ")"
+                )
+                if p.get("phone"):
+                    lines.append(f"   - phone: {p['phone']}")
+                lines.append(f"   - classification: ___ / ___ / ___ / ___ / ___")
+            lines.append("")
+    if plan.unrouted_practices:
+        lines.append("## Overflow list")
+        for p in plan.unrouted_practices:
+            lines.append(f"- {p['name']} — {p['city']}, {p['state']} {p['zip']}")
+    lines.append("")
+    lines.append("---")
+    lines.append(
+        "*Generated by field-os discovery. Mark up in pen; digitize at "
+        "EOD. No tiering on these practices until the burst is complete.*"
+    )
+    return "\n".join(lines) + "\n"

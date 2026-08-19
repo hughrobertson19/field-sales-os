@@ -1,0 +1,39 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+*.egg
+.pytest_cache/
+.venv/
+venv/
+.env
+build/
+dist/
+
+# Cloudflare Wrangler local cache (account info, Pages session)
+.wrangler/
+
+# Provider-registry raw pull output (run locally, not committed)
+data/nppes_raw.csv
+data/providers_raw.csv
+data/providers_summary.csv
+pull.log
+
+# Generated briefs / route plans (user-regenerated on demand)
+plans/*.md
+briefs/
+
+# Podcast output (generated audio + scripts; large MP3s, regenerable)
+output/
+
+# Generated demo state — recreated by scripts/seed_demo_data.py
+state/practices.json
+state/promises.json
+state/touches.json
+state/version.json
+data/territory_zips.csv
+data/sf_providers.csv
+
+# macOS / IDE
+.DS_Store
+.idea/
+.vscode/

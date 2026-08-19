@@ -1,0 +1,31 @@
+# Daily capture card — {{ day_name }} {{ target_date }}
+
+*Fill in pen between visits. Photograph at EOD. ≤30 seconds per row.*
+
+| # | Practice | Staff met | Promise made | Competitor signal | Next step |
+|---|----------|-----------|--------------|-------------------|-----------|
+{% if visits %}
+{% for v in visits %}
+| {{ loop.index }} | {{ v.name }} ({{ v.city }}) |            |              |                   |           |
+{% endfor %}
+{% set blanks = capacity - visits|length %}
+{% if blanks > 0 %}
+{% for _ in range(blanks) %}
+| {{ visits|length + loop.index }} | ________________________ |            |              |                   |           |
+{% endfor %}
+{% endif %}
+{% else %}
+{% for _ in range(capacity) %}
+| {{ loop.index }} | ________________________ |            |              |                   |           |
+{% endfor %}
+{% endif %}
+
+## Notes / promises to log tonight
+
+_______________________________________________________________________
+
+_______________________________________________________________________
+
+_______________________________________________________________________
+
+- Generated: {{ generated_at }}

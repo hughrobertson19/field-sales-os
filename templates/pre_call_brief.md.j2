@@ -1,0 +1,65 @@
+# Pre-call brief — {{ practice.name }}
+
+**Tier {{ practice.tier or "—" }}** · Cluster: `{{ practice.cluster }}`{% if practice.cross_cutting_system %} · System: **{{ practice.cross_cutting_system }}**{% endif %}{% if practice.is_transfer_zip %} · **Transfer zip (discovery territory)**{% endif %}
+
+- **Address:** {{ practice.address_line1 }}, {{ practice.city }}, {{ practice.state }} {{ practice.zip }}
+{% if practice.phone %}
+- **Phone:** {{ practice.phone }}
+{% endif %}
+- **Last visit:** {% if practice.last_visit_date %}{{ practice.last_visit_date }}{% else %}—  *(source: pending CRM export)*{% endif %}
+- **Next committed visit:** {% if practice.next_committed_visit %}{{ practice.next_committed_visit }}{% else %}—{% endif %}
+- **Tier rationale:** {{ practice.tier_rationale }}
+
+## Who's here
+
+**Urologists ({{ practice.urologist_names|length }}):**
+{% if practice.urologist_names %}
+{% for n in practice.urologist_names %}
+- {{ n }}
+{% endfor %}
+{% else %}
+- (none in registry for this address)
+{% endif %}
+
+**Radiation oncologists ({{ practice.rad_onc_names|length }}):**
+{% if practice.rad_onc_names %}
+{% for n in practice.rad_onc_names %}
+- {{ n }}
+{% endfor %}
+{% else %}
+- (none in registry for this address)
+{% endif %}
+
+## Open promises at this practice
+{% if open_promises %}
+{% for pr in open_promises %}
+- **{{ pr.description }}** — due {{ pr.due_date or "—" }}{% if pr.contact_name %} · for {{ pr.contact_name }}{% endif %}
+{% endfor %}
+{% else %}
+- (none on file)
+{% endif %}
+
+## Competitive state
+
+- **State:** `{{ practice.competitor_state }}`
+{% if needs_complementary_frame %}
+- **Framing (verbatim):** {{ complementary_frame }}
+{% else %}
+- No competitor-dominant or mixed state recorded. If competitor signal surfaces today, log it on the daily capture card.
+{% endif %}
+
+## Call plan — fill in before you walk in
+
+- **3 things to do:**
+  1. ___________________________________________
+  2. ___________________________________________
+  3. ___________________________________________
+- **1 thing to ask:** ___________________________________________
+- **1 artifact to leave:** ___________________________________________
+
+## Footer
+
+- Practice ID: `{{ practice.practice_id }}`
+- Data vintage: {{ practice.data_vintage }}
+- Brief generated: {{ generated_at }}
+- Schema version: {{ version.schema_version or "—" }}

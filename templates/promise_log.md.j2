@@ -1,0 +1,35 @@
+# Promise log — {{ generated_at }}
+
+*"Renegotiated" is first-class. Not every missed promise is a failure — an explicit renegotiation is.*
+
+## Open
+
+{% if open_promises %}
+| Due | Practice | Description | ☐ done | ☐ renegotiated |
+|-----|----------|-------------|--------|----------------|
+{% for p in open_promises %}
+| {{ p.due_date or "—" }} | {{ p.practice_name or p.practice_id }} | {{ p.description }} | ☐ | ☐ |
+{% endfor %}
+{% else %}
+(no open promises)
+{% endif %}
+
+## Kept this week
+
+{% if kept_promises %}
+{% for p in kept_promises %}
+- {{ p.due_date or "—" }} — {{ p.practice_name or p.practice_id }}: {{ p.description }}
+{% endfor %}
+{% else %}
+(none yet)
+{% endif %}
+
+## Renegotiated
+
+{% if renegotiated_promises %}
+{% for p in renegotiated_promises %}
+- {{ p.due_date or "—" }} — {{ p.practice_name or p.practice_id }}: {{ p.description }}
+{% endfor %}
+{% else %}
+(none)
+{% endif %}

@@ -1,0 +1,33 @@
+# Weekly cluster map — {{ cluster }}
+
+*Printed Sunday night. Start date: {{ start_date }}.*
+
+## Rad onc day this week
+
+{{ rad_onc_day }}
+
+## Tier-A priority list
+
+{% if tier_a_practices %}
+{% for p in tier_a_practices %}
+- **{{ p.name }}** — {{ p.city }}, {{ p.state }} {{ p.zip }} · {{ p.physician_count }} providers{% if p.has_rad_onc %} · rad onc{% endif %}{% if p.cross_cutting_system %} · [{{ p.cross_cutting_system }}]{% endif %}
+{% endfor %}
+{% else %}
+- (no tier-A practices assigned — check `field-os stats`)
+{% endif %}
+
+## Monday AM async touch queue
+
+{% if async_queue %}
+{% for t in async_queue %}
+- {{ t }}
+{% endfor %}
+{% else %}
+- (empty — async touch engine lands in Phase 3)
+{% endif %}
+
+## Week route
+
+{{ week_plan_md }}
+
+- Generated: {{ generated_at }}
